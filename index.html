@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#090944">
+
+    <meta name="description"
+          content="ADEA - Aula Digital de Evaluación Académica">
+
+    <title>ADEA | Aula Digital de Evaluación Académica</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="./logo_ADEA.png">
+
+    <link rel="stylesheet" href="./style.css">
+
+    <script src="./app.js" defer></script>
+
+</head>
+
+<body>
+
+    <!-- ENCABEZADO -->
+
+    <header class="encabezado">
+
+        <div class="marca">
+
+            <img src="./logo_ADEA.png"
+                 alt=""
+                 class="marca-icono"
+                 width="36"
+                 height="36">
+
+            <span class="marca-nombre">ADEA</span>
+
+        </div>
+
+        <span class="version">v0.0.1</span>
+
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <main class="contenedor">
+
+        <!-- PRESENTACION -->
+
+        <section class="bienvenida">
+
+            <img src="./logo_ADEA.png"
+                 alt="Logotipo de ADEA"
+                 class="logo"
+                 width="120"
+                 height="120">
+
+            <h1>ADEA</h1>
+
+            <h2>Aula Digital de Evaluación Académica</h2>
+
+            <p>Tecnología al servicio del aprendizaje.</p>
+
+        </section>
+
+
+        <!-- PORTALES DE ACCESO -->
+
+        <section class="accesos"
+                 aria-label="Tipos de acceso">
+
+            <!-- ESTUDIANTES -->
+
+            <article class="tarjeta">
+
+                <div class="tarjeta-icono"
+                     aria-hidden="true">
+
+                    <svg viewBox="0 0 24 24"
+                         width="32"
+                         height="32"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <path d="M2 10L12 5L22 10L12 15Z"/>
+                        <path d="M6 12V17Q12 22 18 17V12"/>
+                        <path d="M22 10V17"/>
+
+                    </svg>
+
+                </div>
+
+                <h2>Soy estudiante</h2>
+
+                <p>
+                    Realiza tus tareas, presenta exámenes
+                    y consulta tus calificaciones.
+                </p>
+
+                <button
+                    type="button"
+                    class="boton boton-principal"
+                    id="btnEstudiante"
+                    disabled>
+
+                    Ingresar como estudiante
+
+                </button>
+
+            </article>
+
+
+            <!-- DOCENTES -->
+
+            <article class="tarjeta">
+
+                <div class="tarjeta-icono"
+                     aria-hidden="true">
+
+                    <svg viewBox="0 0 24 24"
+                         width="32"
+                         height="32"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <rect x="9" y="3"
+                              width="13" height="12" rx="2"/>
+
+                        <circle cx="5" cy="8" r="3"/>
+
+                        <path d="M1 22V16Q5 12 9 16V22"/>
+                        <path d="M9 17L15 10"/>
+                        <path d="M16 15V21"/>
+
+                    </svg>
+
+                </div>
+
+                <h2>Soy docente</h2>
+
+                <p>
+                    Crea evaluaciones, administra tus grupos
+                    y consulta los resultados académicos.
+                </p>
+
+                <button
+                    type="button"
+                    class="boton boton-secundario"
+                    id="btnDocente"
+                    disabled>
+
+                    Ingresar como docente
+
+                </button>
+
+            </article>
+
+        </section>
+
+
+        <!-- ADMINISTRADOR -->
+
+        <section class="administracion">
+
+            <button
+                type="button"
+                class="boton-administrador"
+                id="btnAdministrador"
+                disabled>
+
+                Acceso administrativo
+
+            </button>
+
+        </section>
+
+
+        <!-- ESTADO DE LA PLATAFORMA -->
+
+        <section class="estado-sistema"
+                 role="status">
+
+            <span class="indicador"></span>
+
+            Plataforma en desarrollo
+
+        </section>
+
+
+        <!-- REFERENCIA UNIVERSITARIA -->
+
+        <section class="identidad-universitaria">
+
+            <img src="./logo_Udea.png"
+                 alt="Universidad de los Ángeles"
+                 class="logo-udea"
+                 width="180"
+                 style="max-width:100%;height:auto;">
+
+            <p>Proyecto personal de innovación educativa</p>
+
+            <p>Iniciativa docente independiente</p>
+
+        </section>
+
+    </main>
+
+
+    <!-- PIE DE PAGINA -->
+
+    <footer class="pie">
+
+        <p><strong>ADEA © 2026</strong></p>
+
+        <p>Desarrollado por M.C. Israel Rojas Rosas</p>
+
+        <p>Versión de desarrollo 0.0.1</p>
+
+    </footer>
+
+</body>
+
+</html>
