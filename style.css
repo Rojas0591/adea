@@ -1,0 +1,647 @@
+
+/* ==================================================
+   ADEA - Aula Digital de Evaluación Académica
+   Hoja de estilos principal
+   Versión: 0.0.1
+   Diseño: Mobile First
+   ================================================== */
+
+
+/* 1. IDENTIDAD VISUAL */
+
+:root {
+
+    --azul-marino: #090944;
+    --azul-principal: #143B86;
+    --azul-digital: #2861C5;
+
+    --blanco: #FFFFFF;
+    --fondo: #F4F6FA;
+
+    --texto: #17233C;
+    --texto-secundario: #64748B;
+    --borde: #E0E6EF;
+
+    --verde: #16A34A;
+    --amarillo: #D97706;
+    --rojo: #DC2626;
+
+    --radio: 18px;
+
+    --sombra: 0 5px 20px rgba(9, 9, 68, 0.07);
+
+}
+
+
+/* 2. CONFIGURACION GENERAL */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+
+    margin: 0;
+
+    font-family: system-ui, -apple-system,
+                 BlinkMacSystemFont, "Segoe UI",
+                 Arial, sans-serif;
+
+    background-color: var(--fondo);
+
+    color: var(--texto);
+
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    line-height: 1.6;
+
+    -webkit-font-smoothing: antialiased;
+
+}
+
+button,
+input,
+select,
+textarea {
+
+    font: inherit;
+
+}
+
+img {
+
+    max-width: 100%;
+    height: auto;
+
+}
+
+button {
+
+    -webkit-tap-highlight-color: transparent;
+
+}
+
+
+/* 3. ENCABEZADO */
+
+.encabezado {
+
+    background: var(--azul-marino);
+
+    color: var(--blanco);
+
+    min-height: 70px;
+
+    padding: 14px 20px;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 12px;
+
+    box-shadow: 0 3px 12px rgba(9, 9, 68, 0.12);
+
+}
+
+.marca {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+}
+
+.marca-icono {
+
+    width: 42px;
+
+    height: 42px;
+
+    object-fit: contain;
+
+}
+
+.marca-nombre {
+
+    font-size: 25px;
+
+    font-weight: 800;
+
+    letter-spacing: 2px;
+
+}
+
+.version {
+
+    font-size: 11px;
+
+    color: #D4DDF3;
+
+    background: rgba(255, 255, 255, 0.10);
+
+    padding: 5px 10px;
+
+    border-radius: 20px;
+
+    white-space: nowrap;
+
+}
+
+
+/* 4. CONTENEDOR PRINCIPAL */
+
+.contenedor {
+
+    width: 100%;
+
+    max-width: 1100px;
+
+    margin: 0 auto;
+
+    padding: 20px 16px;
+
+    flex: 1;
+
+}
+
+
+/* 5. PRESENTACION DE ADEA */
+
+.bienvenida {
+
+    text-align: center;
+
+    padding: 24px 12px 30px;
+
+}
+
+.logo {
+
+    display: block;
+
+    width: 130px;
+
+    height: 130px;
+
+    object-fit: contain;
+
+    margin: 0 auto 12px;
+
+}
+
+.bienvenida h1 {
+
+    font-size: clamp(38px, 8vw, 58px);
+
+    font-weight: 800;
+
+    color: var(--azul-marino);
+
+    letter-spacing: 5px;
+
+    line-height: 1.2;
+
+    margin: 0 0 12px;
+
+}
+
+.bienvenida h2 {
+
+    font-size: 18px;
+
+    font-weight: 600;
+
+    color: var(--azul-principal);
+
+    line-height: 1.4;
+
+    margin: 0 auto 12px;
+
+    max-width: 500px;
+
+}
+
+.bienvenida p {
+
+    font-size: 14px;
+
+    color: var(--texto-secundario);
+
+    margin: 0;
+
+}
+
+
+/* 6. TARJETAS DE ACCESO */
+
+.accesos {
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 18px;
+
+}
+
+.tarjeta {
+
+    background: var(--blanco);
+
+    border: 1px solid var(--borde);
+
+    border-radius: var(--radio);
+
+    padding: 25px;
+
+    box-shadow: var(--sombra);
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    transition: box-shadow 0.2s ease,
+                transform 0.2s ease;
+
+}
+
+.tarjeta-icono {
+
+    width: 60px;
+
+    height: 60px;
+
+    background: #EDF2FC;
+
+    color: var(--azul-principal);
+
+    border-radius: 16px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    margin-bottom: 12px;
+
+}
+
+.tarjeta h2 {
+
+    color: var(--azul-marino);
+
+    font-size: 23px;
+
+    font-weight: 700;
+
+    margin: 0 0 8px;
+
+}
+
+.tarjeta p {
+
+    color: var(--texto-secundario);
+
+    font-size: 15px;
+
+    margin: 0 0 24px;
+
+    flex: 1;
+
+}
+
+
+/* 7. BOTONES */
+
+.boton {
+
+    display: block;
+
+    width: 100%;
+
+    min-height: 52px;
+
+    padding: 14px 16px;
+
+    border-radius: 11px;
+
+    border: 2px solid transparent;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    line-height: 1.4;
+
+    text-align: center;
+
+    cursor: pointer;
+
+    transition: background 0.2s ease,
+                box-shadow 0.2s ease;
+
+}
+
+.boton-principal {
+
+    color: var(--blanco);
+
+    background: var(--azul-marino);
+
+}
+
+.boton-principal:hover:not(:disabled) {
+
+    background: var(--azul-principal);
+
+}
+
+.boton-secundario {
+
+    color: var(--azul-principal);
+
+    background: var(--blanco);
+
+    border-color: var(--azul-principal);
+
+}
+
+.boton-secundario:hover:not(:disabled) {
+
+    background: #EDF2FC;
+
+}
+
+button:focus-visible {
+
+    outline: 3px solid var(--azul-digital);
+
+    outline-offset: 4px;
+
+}
+
+button:disabled {
+
+    opacity: 0.65;
+
+    cursor: not-allowed;
+
+}
+
+
+/* 8. ACCESO ADMINISTRATIVO */
+
+.administracion {
+
+    text-align: center;
+
+    padding: 22px 0 12px;
+
+}
+
+.boton-administrador {
+
+    border: none;
+
+    background: transparent;
+
+    color: var(--azul-principal);
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    padding: 12px 16px;
+
+    min-height: 44px;
+
+    cursor: pointer;
+
+}
+
+
+/* 9. ESTADO DEL SISTEMA */
+
+.estado-sistema {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 8px;
+
+    color: var(--texto-secundario);
+
+    font-size: 12px;
+
+    margin: 4px 0 25px;
+
+}
+
+.indicador {
+
+    width: 9px;
+
+    height: 9px;
+
+    background: var(--amarillo);
+
+    border-radius: 50%;
+
+    flex-shrink: 0;
+
+}
+
+
+/* 10. REFERENCIA UNIVERSITARIA */
+
+.identidad-universitaria {
+
+    text-align: center;
+
+    border-top: 1px solid var(--borde);
+
+    padding: 25px 12px;
+
+}
+
+.logo-udea {
+
+    width: 180px;
+
+    max-width: 80%;
+
+    height: auto;
+
+    margin-bottom: 10px;
+
+}
+
+.identidad-universitaria p {
+
+    font-size: 12px;
+
+    color: var(--texto-secundario);
+
+    margin: 4px 0;
+
+}
+
+
+/* 11. PIE DE PAGINA */
+
+.pie {
+
+    background: var(--azul-marino);
+
+    color: #D4DDF3;
+
+    text-align: center;
+
+    padding: 25px 16px;
+
+}
+
+.pie p {
+
+    font-size: 12px;
+
+    margin: 4px 0;
+
+}
+
+.pie strong {
+
+    color: var(--blanco);
+
+    font-size: 15px;
+
+    letter-spacing: 1px;
+
+}
+
+
+/* 12. ADAPTACION PARA TABLETAS */
+
+@media (min-width: 768px) {
+
+    .encabezado {
+
+        padding: 16px 40px;
+
+    }
+
+    .contenedor {
+
+        padding: 30px;
+
+    }
+
+    .bienvenida {
+
+        padding: 35px 20px 40px;
+
+    }
+
+    .accesos {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 24px;
+
+    }
+
+    .tarjeta {
+
+        padding: 32px;
+
+    }
+
+}
+
+
+/* 13. ADAPTACION PARA COMPUTADORAS */
+
+@media (min-width: 1024px) {
+
+    .contenedor {
+
+        max-width: 1000px;
+
+    }
+
+    .bienvenida h2 {
+
+        font-size: 22px;
+
+    }
+
+    .bienvenida p {
+
+        font-size: 16px;
+
+    }
+
+    .tarjeta {
+
+        padding: 35px;
+
+    }
+
+}
+
+
+/* 14. INTERACCIONES CON RATON */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .tarjeta:hover {
+
+        transform: translateY(-3px);
+
+        box-shadow:
+            0 12px 30px rgba(9, 9, 68, 0.11);
+
+    }
+
+}
+
+
+/* 15. ACCESIBILIDAD */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        scroll-behavior: auto !important;
+
+        transition: none !important;
+
+        animation: none !important;
+
+    }
+
+}
+
+
+/* FIN DE LA HOJA DE ESTILOS */
