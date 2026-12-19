@@ -14,7 +14,6 @@
     <title>Iniciar sesión | ADEA</title>
 
     <link rel="icon" href="./logo_ADEA.png">
-
     <link rel="stylesheet" href="./style.css">
 
     <style>
@@ -54,7 +53,6 @@
         }
 
         .login-tarjeta {
-            width: 100%;
             background: white;
             padding: 25px;
             border: 1px solid #E0E6EF;
@@ -89,12 +87,12 @@
         }
 
         .mensaje {
-            padding: 13px;
-            margin-top: 18px;
-            border-radius: 8px;
-            font-size: 14px;
-            background: #EDF2FC;
             color: #143B86;
+            background: #EDF2FC;
+            padding: 15px;
+            margin-top: 18px;
+            border-radius: 10px;
+            font-size: 14px;
         }
 
         .mensaje.error {
@@ -107,27 +105,8 @@
             text-align: center;
             margin: 22px 0;
             text-decoration: none;
-            font-size: 14px;
             color: #143B86;
-        }
-
-        .perfil {
-            text-align: center;
-        }
-
-        .perfil h2 {
-            color: #090944;
-        }
-
-        .perfil-rol {
-            display: inline-block;
-            background: #DCFCE7;
-            color: #166534;
-            padding: 6px 15px;
-            border-radius: 20px;
-            font-weight: 600;
             font-size: 14px;
-            margin: 10px 0 20px;
         }
 
     </style>
@@ -139,13 +118,17 @@
     <header class="encabezado">
 
         <div class="marca">
-            <img src="./logo_ADEA.png"
-                 class="marca-icono"
-                 alt="">
+
+            <img
+                src="./logo_ADEA.png"
+                class="marca-icono"
+                alt="">
+
             <span class="marca-nombre">ADEA</span>
+
         </div>
 
-        <span class="version">v0.0.1</span>
+        <span class="version">v0.0.2</span>
 
     </header>
 
@@ -154,8 +137,9 @@
 
         <section class="login-identidad">
 
-            <img src="./logo_ADEA.png"
-                 alt="Logotipo de ADEA">
+            <img
+                src="./logo_ADEA.png"
+                alt="Logotipo de ADEA">
 
             <h1>Iniciar sesión</h1>
 
@@ -164,9 +148,7 @@
         </section>
 
 
-        <!-- FORMULARIO DE ACCESO -->
-
-        <section class="login-tarjeta" id="acceso">
+        <section id="acceso" class="login-tarjeta">
 
             <form id="formLogin">
 
@@ -205,8 +187,8 @@
 
                 <button
                     type="submit"
-                    class="boton boton-principal"
                     id="btnLogin"
+                    class="boton boton-principal"
                     disabled>
 
                     Iniciar sesión
@@ -218,34 +200,24 @@
         </section>
 
 
-        <!-- PERFIL AUTENTICADO -->
-
         <section
-            class="login-tarjeta perfil"
-            id="panelPerfil"
+            id="panelEstudiante"
+            class="login-tarjeta"
             hidden>
 
             <h2>¡Bienvenido a ADEA!</h2>
 
-            <p id="nombrePerfil"></p>
-
-            <span
-                id="rolPerfil"
-                class="perfil-rol">
-            </span>
+            <p id="nombreEstudiante"></p>
 
             <p>
-                Tu sesión se ha iniciado correctamente.
-            </p>
-
-            <p>
-                El panel académico se encuentra en desarrollo.
+                El portal del estudiante se encuentra
+                en desarrollo.
             </p>
 
             <button
                 type="button"
-                class="boton boton-secundario"
-                id="btnCerrarSesion">
+                id="btnSalir"
+                class="boton boton-secundario">
 
                 Cerrar sesión
 
@@ -253,14 +225,18 @@
 
         </section>
 
-        <div id="mensaje"
-             class="mensaje"
-             role="status"
-             aria-live="polite"
-             hidden></div>
+
+        <div
+            id="mensaje"
+            class="mensaje"
+            role="status"
+            hidden></div>
+
 
         <a href="./index.html" class="regresar">
+
             ← Volver al inicio
+
         </a>
 
     </main>
@@ -275,14 +251,10 @@
     </footer>
 
 
-    <!-- BIBLIOTECA Y CONFIGURACION -->
-
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script src="./config.js"></script>
 
-
-    <!-- AUTENTICACION -->
 
     <script>
 
@@ -290,14 +262,15 @@
 
         let cliente = null;
 
+        const boton =
+            document.getElementById("btnLogin");
+
         const formulario =
             document.getElementById("formLogin");
 
-        const btnLogin =
-            document.getElementById("btnLogin");
+        const campoContrasena =
+            document.getElementById("contrasena");
 
-        const btnCerrar =
-            document.getElementById("btnCerrarSesion");
 
         function mostrarMensaje(texto, error = false) {
 
@@ -313,37 +286,33 @@
         }
 
 
-        function ocultarMensaje() {
-
-            document.getElementById("mensaje").hidden = true;
-
-        }
-
-
         function mostrarAcceso() {
 
-            document.getElementById("acceso").hidden = false;
+            document.getElementById("acceso")
+                .hidden = false;
 
-            document.getElementById("panelPerfil").hidden = true;
+            document.getElementById("panelEstudiante")
+                .hidden = true;
 
-            document.getElementById("nombrePerfil").textContent = "";
-
-            document.getElementById("rolPerfil").textContent = "";
+            document.getElementById("nombreEstudiante")
+                .textContent = "";
 
         }
 
 
         async function comprobarPerfil(usuario) {
 
-            const { data: perfil, error } = await cliente
+            const { data: perfil, error } =
+                await cliente
 
-                .from("perfiles")
+                    .from("perfiles")
 
-                .select("nombre_completo, rol, activo")
+                    .select("nombre_completo, rol, activo")
 
-                .eq("id", usuario.id)
+                    .eq("id", usuario.id)
 
-                .maybeSingle();
+                    .maybeSingle();
+
 
             if (
                 error ||
@@ -359,47 +328,56 @@
 
                 mostrarAcceso();
 
-                throw new Error(
-                    "No fue posible verificar un perfil activo."
+                mostrarMensaje(
+                    "No se encontró un perfil activo autorizado.",
+                    true
                 );
+
+                return;
 
             }
 
-            document.getElementById("nombrePerfil")
+
+            // ACCESO DE ADMINISTRADOR
+
+            if (perfil.rol === "administrador") {
+
+                window.location.replace(
+                    "./admin.html?v=006"
+                );
+
+                return;
+
+            }
+
+
+            // ACCESO DE DOCENTE
+
+            if (perfil.rol === "docente") {
+
+                window.location.replace(
+                    "./docente.html?v=001"
+                );
+
+                return;
+
+            }
+
+
+            // ACCESO DE ESTUDIANTE
+
+            document.getElementById("acceso")
+                .hidden = true;
+
+            document.getElementById("nombreEstudiante")
                 .textContent = perfil.nombre_completo;
 
-if (perfil.rol === "administrador") {
+            document.getElementById("panelEstudiante")
+                .hidden = false;
 
-    window.location.replace("./admin.html?v=006");
-
-    return;
-
-}
-
-if (perfil.rol === "docente") {
-
-    window.location.replace("./docente.html?v=001");
-
-    return;
-
-}
-
-}
-            
-            const roles = {
-                administrador: "Administrador",
-                docente: "Docente",
-                estudiante: "Estudiante"
-            };
-
-            document.getElementById("rolPerfil")
-                .textContent = roles[perfil.rol];
-
-            document.getElementById("acceso").hidden = true;
-
-            document.getElementById("panelPerfil").hidden = false;
-
-            ocultarMensaje();
+            mostrarMensaje(
+                "Sesión iniciada correctamente."
+            );
 
         }
 
@@ -410,40 +388,43 @@ if (perfil.rol === "docente") {
 
                 evento.preventDefault();
 
-                if (!cliente) return;
+                if (!cliente || boton.disabled) return;
 
-                const correo =
-                    document.getElementById("correo")
-                        .value.trim();
+                boton.disabled = true;
 
-                const campoContrasena =
-                    document.getElementById("contrasena");
+                boton.textContent = "Verificando...";
 
-                const password = campoContrasena.value;
+                document.getElementById("mensaje")
+                    .hidden = true;
 
-                campoContrasena.value = "";
-
-                btnLogin.disabled = true;
-
-                btnLogin.textContent = "Verificando...";
-
-                ocultarMensaje();
 
                 try {
+
+                    const correo =
+                        document.getElementById("correo")
+                            .value.trim();
+
+                    const password =
+                        campoContrasena.value;
+
+                    campoContrasena.value = "";
+
 
                     const { data, error } =
                         await cliente.auth.signInWithPassword({
 
                             email: correo,
+
                             password: password
 
                         });
+
 
                     if (error || !data.user) {
 
                         mostrarMensaje(
                             "No fue posible iniciar sesión. " +
-                            "Verifica tus datos y conexión.",
+                            "Verifica tu correo y contraseña.",
                             true
                         );
 
@@ -451,21 +432,22 @@ if (perfil.rol === "docente") {
 
                     }
 
+
                     await comprobarPerfil(data.user);
 
-                } catch (error) {
+
+                } catch {
 
                     mostrarMensaje(
-                        "No fue posible verificar el acceso. " +
-                        "Intenta nuevamente.",
+                        "Error de conexión o autenticación.",
                         true
                     );
 
                 } finally {
 
-                    btnLogin.disabled = false;
+                    boton.disabled = false;
 
-                    btnLogin.textContent = "Iniciar sesión";
+                    boton.textContent = "Iniciar sesión";
 
                 }
 
@@ -473,11 +455,11 @@ if (perfil.rol === "docente") {
         );
 
 
-        btnCerrar.addEventListener(
-            "click",
-            async function() {
+        document.getElementById("btnSalir")
 
-                btnCerrar.disabled = true;
+            .addEventListener("click", async function() {
+
+                this.disabled = true;
 
                 try {
 
@@ -489,28 +471,29 @@ if (perfil.rol === "docente") {
                     mostrarAcceso();
 
                     mostrarMensaje(
+
                         error
-                            ? "Sesión local cerrada. " +
-                              "No se pudo confirmar el cierre remoto."
-                            : "Has cerrado sesión correctamente.",
+                            ? "Sesión local cerrada. No se pudo confirmar el cierre remoto."
+                            : "Sesión cerrada correctamente.",
+
                         Boolean(error)
+
                     );
 
-                } catch (error) {
+                } catch {
 
                     mostrarMensaje(
-                        "No se pudo completar el cierre de sesión.",
+                        "No fue posible cerrar la sesión.",
                         true
                     );
 
                 } finally {
 
-                    btnCerrar.disabled = false;
+                    this.disabled = false;
 
                 }
 
-            }
-        );
+            });
 
 
         async function iniciar() {
@@ -525,17 +508,21 @@ if (perfil.rol === "docente") {
 
                 );
 
+
                 const { data, error } =
                     await cliente.auth.getSession();
 
                 if (error) throw error;
+
 
                 if (data.session) {
 
                     const resultado =
                         await cliente.auth.getUser();
 
-                    if (resultado.error || !resultado.data.user) {
+
+                    if (resultado.error ||
+                        !resultado.data.user) {
 
                         await cliente.auth.signOut({
                             scope: "local"
@@ -553,21 +540,23 @@ if (perfil.rol === "docente") {
 
                 }
 
-            } catch (error) {
+
+            } catch {
 
                 mostrarMensaje(
-                    "No se pudo inicializar o verificar la sesión. " +
-                    "Revisa la conexión e intenta nuevamente.",
+                    "No se pudo inicializar la sesión. " +
+                    "Revisa tu conexión.",
                     true
                 );
 
             } finally {
 
-                btnLogin.disabled = !cliente;
+                boton.disabled = !cliente;
 
             }
 
         }
+
 
         iniciar();
 
