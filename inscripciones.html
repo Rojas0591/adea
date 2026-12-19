@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090944">
+    <title>Inscripciones | ADEA</title>
+    <link rel="icon" href="./logo_ADEA.png">
+    <link rel="stylesheet" href="./style.css">
+    <style>
+        [hidden] { display: none !important; }
+        main { width: 100%; max-width: 900px; margin: 0 auto; padding: 22px 16px 40px; flex: 1; }
+        h1 { color: #090944; line-height: 1.25; margin: 12px 0 5px; font-size: clamp(25px, 4vw, 32px); }
+        h2 { color: #090944; font-size: 20px; margin: 0 0 14px; }
+        .subtitulo { color: #64748b; margin: 0 0 20px; }
+        .modulo { background: white; border: 1px solid #e0e6ef; border-radius: 18px; padding: clamp(16px, 4vw, 26px); margin: 0 0 18px; }
+        .campo { display: block; color: #090944; font-weight: 600; font-size: 14px; margin: 0 0 7px; }
+        select, input[type="search"] { width: 100%; min-height: 52px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; padding: 10px 12px; color: #17233c; font-size: 16px; }
+        select:focus, input:focus { outline: 2px solid #2861c5; outline-offset: 2px; }
+        .herramientas { display: grid; gap: 10px; margin: 12px 0; }
+        .seleccion { color: #64748b; font-size: 14px; margin: 8px 0 14px; }
+        .lista { display: grid; gap: 8px; max-height: 55vh; overflow: auto; padding: 2px; }
+        .alumno { display: flex; align-items: center; gap: 12px; border: 1px solid #e0e6ef; border-radius: 12px; padding: 12px; cursor: pointer; min-height: 62px; }
+        .alumno input { flex: 0 0 auto; width: 22px; height: 22px; accent-color: #143b86; }
+        .datos { flex: 1; min-width: 0; display: grid; line-height: 1.4; overflow-wrap: anywhere; }
+        .datos small { font-size: 13px; color: #64748b; }
+        .inscrito { color: #166534; font-size: 12px; background: #dcfce7; border-radius: 20px; padding: 4px 8px; flex: 0 0 auto; }
+        .alumno.ya-inscrito { cursor: default; background: #f7faf8; }
+        .mensaje { border-radius: 10px; padding: 13px; background: #edf2fc; color: #143b86; margin-bottom: 16px; overflow-wrap: anywhere; }
+        .mensaje.error { background: #fee2e2; color: #991b1b; }
+        .mensaje.exito { background: #dcfce7; color: #166534; }
+        .acciones { margin-top: 18px; display: grid; gap: 10px; }
+        .regresar { display: block; text-align: center; color: #143b86; text-decoration: none; padding: 12px; }
+        @media (min-width: 640px) { .herramientas { grid-template-columns: 1fr auto; } .herramientas button { width: auto; } }
+    </style>
+</head>
+<body>
+    <header class="encabezado">
+        <div class="marca"><img src="./logo_ADEA.png" class="marca-icono" alt=""><span class="marca-nombre">ADEA</span></div>
+        <span class="version">Administración</span>
+    </header>
+    <main>
+        <h1>Inscribir estudiantes</h1>
+        <p class="subtitulo" id="nombreAdmin">Verificando acceso…</p>
+        <div id="mensaje" class="mensaje" role="status" aria-live="polite">Cargando…</div>
+        <div id="acceso" hidden>
+            <a class="boton boton-principal" href="./login.html?v=20261219" style="text-decoration:none">Iniciar sesión</a>
+        </div>
+        <section id="contenido" hidden>
+            <div class="modulo">
+                <label class="campo" for="grupo">Grupo académico</label>
+                <select id="grupo" disabled><option value="">Selecciona un grupo</option></select>
+            </div>
+            <div class="modulo" id="panelLista" hidden>
+                <h2>Estudiantes registrados</h2>
+                <label class="campo" for="buscar">Buscar por nombre o correo</label>
+                <div class="herramientas">
+                    <input type="search" id="buscar" placeholder="Buscar estudiante" autocomplete="off">
+                    <button type="button" class="boton boton-secundario" id="seleccionar">Seleccionar visibles</button>
+                </div>
+                <p class="seleccion" id="contador" aria-live="polite"></p>
+                <div class="lista" id="lista"></div>
+                <div class="acciones">
+                    <button type="button" class="boton boton-principal" id="inscribir" disabled>Inscribir seleccionados</button>
+                    <button type="button" class="boton boton-secundario" id="limpiar">Limpiar selección</button>
+                </div>
+            </div>
+            <a class="regresar" href="./usuarios.html?v=20261219">Registrar un estudiante nuevo</a>
+        </section>
+        <a class="regresar" href="./admin.html?v=006">Volver al panel administrativo</a>
+    </main>
+    <footer class="pie"><p><strong>ADEA © 2026</strong></p><p>Aula Digital de Evaluación Académica</p></footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./config.js"></script>
+    <script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    let cliente, estudiantes = [], seleccion = new Set(), ocupado = false, secuencia = 0;
+
+    function mensaje(texto, tipo = "") {
+        $("mensaje").textContent = texto;
+        $("mensaje").className = "mensaje" + (tipo ? " " + tipo : "");
+        $("mensaje").hidden = !texto;
+    }
+    function visibles() {
+        const q = $("buscar").value.trim().toLocaleLowerCase("es");
+        return estudiantes.filter(e => (e.nombre_completo + " " + (e.correo || "")).toLocaleLowerCase("es").includes(q));
+    }
+    function controles() {
+        $("contador").textContent = seleccion.size + " seleccionados · " + estudiantes.filter(e => e.inscrito).length + " ya inscritos";
+        $("inscribir").disabled = ocupado || !seleccion.size;
+        $("seleccionar").disabled = ocupado || !visibles().some(e => !e.inscrito && !seleccion.has(e.estudiante_id));
+        $("limpiar").disabled = ocupado || !seleccion.size;
+        $("grupo").disabled = ocupado;
+        $("buscar").disabled = ocupado;
+        $("lista").querySelectorAll("input").forEach(el => { el.disabled = ocupado || el.dataset.inscrito === "1"; });
+    }
+    function renderizar() {
+        const lista = $("lista");
+        lista.replaceChildren();
+        const items = visibles();
+        if (!items.length) {
+            const p = document.createElement("p");
+            p.textContent = estudiantes.length ? "No hay coincidencias." : "Aún no hay estudiantes activos. Registra uno desde Gestión de usuarios.";
+            lista.append(p);
+        }
+        for (const e of items) {
+            const label = document.createElement("label");
+            label.className = "alumno" + (e.inscrito ? " ya-inscrito" : "");
+            const check = document.createElement("input");
+            check.type = "checkbox";
+            check.dataset.inscrito = e.inscrito ? "1" : "0";
+            check.checked = e.inscrito || seleccion.has(e.estudiante_id);
+            check.disabled = e.inscrito || ocupado;
+            check.addEventListener("change", () => {
+                if (check.checked && seleccion.size >= 200) {
+                    check.checked = false; mensaje("Puedes inscribir hasta 200 estudiantes por operación.", "error"); return;
+                }
+                if (check.checked) seleccion.add(e.estudiante_id); else seleccion.delete(e.estudiante_id);
+                controles();
+            });
+            const datos = document.createElement("span");
+            datos.className = "datos";
+            const nombre = document.createElement("strong");
+            nombre.textContent = e.nombre_completo;
+            const correo = document.createElement("small");
+            correo.textContent = e.correo || "";
+            datos.append(nombre, correo);
+            label.append(check, datos);
+            if (e.inscrito) {
+                const estado = document.createElement("span");
+                estado.className = "inscrito"; estado.textContent = "Inscrito";
+                label.append(estado);
+            }
+            lista.append(label);
+        }
+        controles();
+    }
+    async function cargarEstudiantes(aviso = "") {
+        const grupo = $("grupo").value;
+        const turno = ++secuencia;
+        seleccion.clear(); estudiantes = []; $("buscar").value = "";
+        $("panelLista").hidden = !grupo;
+        if (!grupo) { mensaje(""); renderizar(); return; }
+        ocupado = true; renderizar(); mensaje("Cargando estudiantes…");
+        try {
+            const {data, error} = await cliente.rpc("listar_estudiantes_grupo", {p_grupo_id: grupo});
+            if (turno !== secuencia) return;
+            if (error) throw error;
+            estudiantes = data || [];
+            mensaje(aviso, aviso ? "exito" : "");
+        } catch (e) {
+            if (turno !== secuencia) return;
+            console.error("No se pudo cargar la lista:", e.code || e.message);
+            mensaje("No fue posible consultar estudiantes. Verifica que la consulta SQL 005 se haya ejecutado y que tu sesión sea de administrador.", "error");
+        } finally {
+            if (turno === secuencia) { ocupado = false; renderizar(); }
+        }
+    }
+    $("grupo").addEventListener("change", () => cargarEstudiantes());
+    $("buscar").addEventListener("input", renderizar);
+    $("seleccionar").addEventListener("click", () => {
+        for (const e of visibles()) {
+            if (seleccion.size >= 200) break;
+            if (!e.inscrito) seleccion.add(e.estudiante_id);
+        }
+        renderizar();
+    });
+    $("limpiar").addEventListener("click", () => { seleccion.clear(); renderizar(); });
+    $("inscribir").addEventListener("click", async () => {
+        const grupo = $("grupo").value;
+        if (ocupado || !grupo || !seleccion.size) return;
+        const ids = Array.from(seleccion);
+        if (!window.confirm("¿Inscribir a " + ids.length + " estudiante(s) en " + $("grupo").selectedOptions[0].textContent + "?")) return;
+        ocupado = true; controles(); mensaje("Guardando inscripciones…");
+        try {
+            const {data, error} = await cliente.rpc("inscribir_estudiantes_grupo", {p_grupo_id: grupo, p_estudiante_ids: ids});
+            if (error) throw error;
+            await cargarEstudiantes("Inscripción completada. Nuevos inscritos: " + data + ".");
+        } catch (e) {
+            console.error("No se pudo inscribir:", e.code || e.message);
+            mensaje("No se pudieron confirmar las inscripciones. Actualiza la lista antes de volver a intentar.", "error");
+            ocupado = false; controles();
+        }
+    });
+    async function iniciar() {
+        try {
+            cliente = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+            const {data, error} = await cliente.auth.getUser();
+            if (error || !data.user) {
+                $("nombreAdmin").textContent = "Acceso administrativo requerido";
+                $("acceso").hidden = false; mensaje("Inicia sesión como administrador.", "error"); return;
+            }
+            const perfil = await cliente.from("perfiles").select("nombre_completo, rol, activo").eq("id", data.user.id).maybeSingle();
+            if (perfil.error || !perfil.data || !perfil.data.activo || perfil.data.rol !== "administrador") {
+                $("nombreAdmin").textContent = "Acceso no autorizado";
+                mensaje("Esta sección es exclusiva de administradores activos.", "error"); return;
+            }
+            $("nombreAdmin").textContent = perfil.data.nombre_completo;
+            const grupos = await cliente.from("grupos").select("id,nombre,materia,periodo").eq("activo", true).order("nombre");
+            if (grupos.error) throw grupos.error;
+            for (const g of grupos.data || []) {
+                const opt = document.createElement("option");
+                opt.value = g.id;
+                opt.textContent = [g.nombre, g.materia, g.periodo].filter(Boolean).join(" · ");
+                $("grupo").append(opt);
+            }
+            $("contenido").hidden = false; $("grupo").disabled = false;
+            mensaje((grupos.data || []).length ? "" : "Primero crea un grupo académico.");
+        } catch (e) {
+            $("nombreAdmin").textContent = "No fue posible cargar el panel";
+            mensaje("Revisa tu conexión y vuelve a cargar la página.", "error");
+            console.error("Error de inicialización:", e.code || e.message);
+        }
+    }
+    iniciar();
+    </script>
+</body>
+</html>
