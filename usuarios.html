@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#090944">
+
+    <title>Gestión de usuarios | ADEA</title>
+
+    <link rel="icon" href="./logo_ADEA.png">
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .panel {
+            width: 100%;
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 25px 16px;
+            flex: 1;
+        }
+
+        h1 {
+            color: #090944;
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .subtitulo {
+            color: #64748B;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .modulo {
+            background: white;
+            border: 1px solid #E0E6EF;
+            border-radius: 18px;
+            padding: 25px;
+        }
+
+        .campo {
+            margin-bottom: 20px;
+        }
+
+        .campo label {
+            display: block;
+            color: #090944;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            min-height: 52px;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            padding: 13px;
+            font-size: 16px;
+            background: white;
+        }
+
+        .campo input:focus,
+        .campo select:focus {
+            outline: 2px solid #2861C5;
+            outline-offset: 2px;
+        }
+
+        .ayuda {
+            font-size: 12px;
+            color: #64748B;
+        }
+
+        .mensaje {
+            padding: 14px;
+            border-radius: 10px;
+            background: #EDF2FC;
+            color: #143B86;
+            margin: 15px 0;
+        }
+
+        .mensaje.exito {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .mensaje.error {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .regresar {
+            display: block;
+            text-align: center;
+            color: #143B86;
+            text-decoration: none;
+            margin: 25px 0;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header class="encabezado">
+
+        <div class="marca">
+
+            <img src="./logo_ADEA.png"
+                 class="marca-icono"
+                 alt="">
+
+            <span class="marca-nombre">ADEA</span>
+
+        </div>
+
+        <span class="version">Administración</span>
+
+    </header>
+
+
+    <main class="panel">
+
+        <h1>Gestión de usuarios</h1>
+
+        <p class="subtitulo">
+            Registro de docentes y estudiantes
+        </p>
+
+
+        <div id="estado"
+             class="mensaje"
+             role="status">
+
+            Verificando permisos...
+
+        </div>
+
+
+        <section id="moduloUsuarios"
+                 class="modulo"
+                 hidden>
+
+            <form id="formUsuario">
+
+                <div class="campo">
+
+                    <label for="nombre">
+                        Nombre completo
+                    </label>
+
+                    <input
+                        type="text"
+                        id="nombre"
+                        maxlength="120"
+                        required>
+
+                </div>
+
+
+                <div class="campo">
+
+                    <label for="email">
+                        Correo electrónico
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        maxlength="254"
+                        autocomplete="off"
+                        autocapitalize="none"
+                        required>
+
+                </div>
+
+
+                <div class="campo">
+
+                    <label for="rol">
+                        Tipo de usuario
+                    </label>
+
+                    <select id="rol" required>
+
+                        <option value="">
+                            Selecciona un perfil
+                        </option>
+
+                        <option value="docente">
+                            Docente
+                        </option>
+
+                        <option value="estudiante">
+                            Estudiante
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="campo">
+
+                    <label for="password">
+                        Contraseña inicial
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        minlength="12"
+                        maxlength="72"
+                        autocomplete="new-password"
+                        required>
+
+                    <p class="ayuda">
+                        Utiliza al menos 12 caracteres.
+                        No reutilices otras contraseñas.
+                    </p>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    id="btnRegistrar"
+                    class="boton boton-principal">
+
+                    Registrar usuario
+
+                </button>
+
+            </form>
+
+
+            <div id="resultado"
+                 class="mensaje"
+                 role="status"
+                 hidden></div>
+
+        </section>
+
+
+        <a href="./admin.html" class="regresar">
+
+            ← Volver al panel administrativo
+
+        </a>
+
+        <a href="./login.html" class="regresar">
+
+            Volver al acceso
+
+        </a>
+
+    </main>
+
+
+    <footer class="pie">
+
+        <p><strong>ADEA © 2026</strong></p>
+
+        <p>Aula Digital de Evaluación Académica</p>
+
+    </footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="./config.js"></script>
+
+
+    <script>
+
+        "use strict";
+
+        let cliente = null;
+
+        const modulo =
+            document.getElementById("moduloUsuarios");
+
+        const estado =
+            document.getElementById("estado");
+
+        const form =
+            document.getElementById("formUsuario");
+
+        const boton =
+            document.getElementById("btnRegistrar");
+
+
+        function bloquearAcceso(texto) {
+
+            modulo.hidden = true;
+
+            document.getElementById("password")
+                .value = "";
+
+            estado.textContent = texto;
+
+            estado.className = "mensaje error";
+
+            estado.hidden = false;
+
+        }
+
+
+        async function verificarAcceso() {
+
+            const { data, error } =
+                await cliente.auth.getUser();
+
+
+            if (error || !data.user) {
+
+                bloquearAcceso(
+                    "Necesitas iniciar sesión."
+                );
+
+                return false;
+
+            }
+
+
+            const { data: perfil, error: errorPerfil } =
+                await cliente
+
+                    .from("perfiles")
+
+                    .select("rol, activo")
+
+                    .eq("id", data.user.id)
+
+                    .maybeSingle();
+
+
+            if (
+                errorPerfil ||
+                !perfil ||
+                !perfil.activo ||
+                perfil.rol !== "administrador"
+            ) {
+
+                bloquearAcceso(
+                    "No tienes permisos administrativos."
+                );
+
+                return false;
+
+            }
+
+            return true;
+
+        }
+
+
+        function mostrarResultado(texto, tipo) {
+
+            const resultado =
+                document.getElementById("resultado");
+
+            resultado.textContent = texto;
+
+            resultado.className = "mensaje " + tipo;
+
+            resultado.hidden = false;
+
+        }
+
+
+        async function registrarUsuario(evento) {
+
+            evento.preventDefault();
+
+            if (boton.disabled) return;
+
+            boton.disabled = true;
+
+            boton.textContent = "Registrando...";
+
+            document.getElementById("resultado")
+                .hidden = true;
+
+
+            const campoPassword =
+                document.getElementById("password");
+
+
+            try {
+
+                if (!await verificarAcceso()) return;
+
+
+                const { data, error } =
+                    await cliente.auth.getSession();
+
+
+                if (error || !data.session) {
+
+                    bloquearAcceso("Tu sesión ha finalizado.");
+
+                    return;
+
+                }
+
+
+                const nombre =
+                    document.getElementById("nombre")
+                        .value.trim();
+
+                const email =
+                    document.getElementById("email")
+                        .value.trim();
+
+                const rol =
+                    document.getElementById("rol")
+                        .value;
+
+                const password = campoPassword.value;
+
+
+                if (
+                    password.length < 12 ||
+                    new TextEncoder()
+                        .encode(password).length > 72
+                ) {
+
+                    mostrarResultado(
+                        "Revisa la longitud de la contraseña.",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+
+                campoPassword.value = "";
+
+
+                const respuesta = await fetch(
+
+                    CONFIG.SUPABASE_URL +
+                    "/functions/v1/crear-usuario",
+
+                    {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type": "application/json",
+
+                            "apikey": CONFIG.SUPABASE_KEY,
+
+                            "Authorization":
+                                "Bearer " +
+                                data.session.access_token
+
+                        },
+
+                        body: JSON.stringify({
+
+                            nombre: nombre,
+
+                            email: email,
+
+                            rol: rol,
+
+                            password: password
+
+                        })
+
+                    }
+
+                );
+
+
+                const resultado = await respuesta.json()
+                    .catch(() => null);
+
+
+                if (!respuesta.ok || !resultado?.ok) {
+
+                    mostrarResultado(
+
+                        resultado?.error ||
+                        "No se pudo completar el registro. " +
+                        "Código: " + respuesta.status,
+
+                        "error"
+
+                    );
+
+                    return;
+
+                }
+
+
+                mostrarResultado(
+
+                    "¡Usuario registrado correctamente! " +
+                    resultado.usuario.nombre +
+                    " — " +
+                    resultado.usuario.rol,
+
+                    "exito"
+
+                );
+
+
+                form.reset();
+
+
+            } catch {
+
+                mostrarResultado(
+
+                    "Error de conexión. Revisa si la cuenta " +
+                    "fue creada antes de reintentar.",
+
+                    "error"
+
+                );
+
+            } finally {
+
+                boton.disabled = false;
+
+                boton.textContent = "Registrar usuario";
+
+            }
+
+        }
+
+
+        async function iniciar() {
+
+            try {
+
+                cliente = window.supabase.createClient(
+
+                    CONFIG.SUPABASE_URL,
+
+                    CONFIG.SUPABASE_KEY
+
+                );
+
+                cliente.auth.onAuthStateChange(
+                    function(evento) {
+
+                        if (evento === "SIGNED_OUT") {
+
+                            bloquearAcceso(
+                                "Tu sesión ha finalizado."
+                            );
+
+                        }
+
+                    }
+                );
+
+                if (await verificarAcceso()) {
+
+                    estado.hidden = true;
+
+                    modulo.hidden = false;
+
+                }
+
+            } catch {
+
+                bloquearAcceso(
+                    "No fue posible conectar con Supabase."
+                );
+
+            }
+
+        }
+
+
+        form.addEventListener(
+            "submit",
+            registrarUsuario
+        );
+
+
+        window.addEventListener(
+            "pageshow",
+            function(evento) {
+
+                if (evento.persisted) {
+                    window.location.reload();
+                }
+
+            }
+        );
+
+
+        iniciar();
+
+    </script>
+
+</body>
+
+</html>
