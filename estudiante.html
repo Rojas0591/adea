@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#090944"><title>Mis exámenes | ADEA</title>
+<link rel="icon" href="./logo_ADEA.png"><link rel="stylesheet" href="./style.css">
+<style>
+[hidden]{display:none!important} main{width:100%;max-width:760px;margin:0 auto;padding:20px 14px 40px;flex:1}
+h1,h2,h3{color:#090944;line-height:1.28}h1{font-size:clamp(25px,4vw,33px);margin:10px 0}h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}
+.sub{color:#64748b;margin:0 0 20px}.modulo{background:#fff;border:1px solid #e0e6ef;border-radius:18px;padding:clamp(16px,4vw,24px);margin:0 0 16px}.ficha{border:1px solid #e0e6ef;border-radius:12px;padding:16px;margin:0 0 12px}
+.ficha p{font-size:14px;color:#64748b;margin:5px 0 12px}.mensaje{background:#edf2fc;color:#143b86;border-radius:10px;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
+.mensaje.error{background:#fee2e2;color:#991b1b}.mensaje.exito{background:#dcfce7;color:#166534}.mensaje.alerta{background:#fff3d6;color:#854d0e}
+.instrucciones{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;margin:12px 0}.regla{background:#f4f6fa;border-radius:12px;padding:14px;margin:15px 0;font-size:14px}
+.barra{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto;gap:6px 12px;background:white;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;margin-bottom:14px;box-shadow:0 3px 12px rgba(9,9,68,.08)}
+.tiempo{font-variant-numeric:tabular-nums;color:#090944;font-size:22px;font-weight:750;line-height:1}.barra small{color:#64748b;font-size:12px}.barra progress{width:100%;height:9px;grid-column:1/-1;accent-color:#143b86}
+fieldset{border:1px solid #e0e6ef;border-radius:15px;background:#fff;padding:16px;margin:0 0 16px;min-width:0}legend{font-weight:650;color:#090944;font-size:16px;padding:0 4px;max-width:100%;overflow-wrap:anywhere}
+.opcion{display:flex;align-items:center;gap:11px;border:1px solid #cbd5e1;border-radius:11px;min-height:53px;padding:11px;margin:8px 0;cursor:pointer;overflow-wrap:anywhere}.opcion:has(input:checked){border-color:#143b86;background:#edf2fc}.opcion input{width:20px;height:20px;flex:0 0 auto;accent-color:#143b86}.opcion:focus-within{outline:2px solid #2861c5;outline-offset:2px}
+.acciones{display:grid;gap:10px;margin:16px 0}.nota{font-size:clamp(42px,12vw,64px);line-height:1;color:#090944;font-weight:750;margin:22px 0}.centrado{text-align:center}.ayuda{font-size:13px;color:#64748b}.regresar{display:block;text-align:center;color:#143b86;text-decoration:none;padding:12px}
+</style>
+</head>
+<body>
+<header class="encabezado"><div class="marca"><img src="./logo_ADEA.png" class="marca-icono" alt=""><span class="marca-nombre">ADEA</span></div><span class="version">Estudiantes</span></header>
+<main>
+<h1 id="titulo">Mis exámenes</h1><p class="sub" id="nombre">Verificando acceso…</p>
+<div id="mensaje" class="mensaje" role="status" aria-live="polite">Cargando…</div>
+<section id="inicio" hidden><div class="modulo"><h2>Evaluaciones asignadas</h2><div id="lista"></div></div><button id="actualizar" type="button" class="boton boton-secundario">Actualizar exámenes</button><div class="acciones"><button id="salir" type="button" class="boton boton-principal">Cerrar sesión</button></div></section>
+<section id="previo" class="modulo" hidden><h2 id="nombreExamen"></h2><p id="datosExamen" class="ayuda"></p><h3>Instrucciones</h3><div id="instrucciones" class="instrucciones"></div>
+<div class="regla"><strong>Antes de comenzar</strong><ul><li>Tienes un solo intento y el tiempo no se detiene al salir.</li><li>Permanece en esta página. Recibirás dos advertencias por salidas detectadas; la tercera cancela el intento con 0.</li><li>Una llamada, notificación o bloqueo de pantalla puede ocultar la página. Activa No molestar si puedes y avisa al docente si ocurre un incidente.</li><li>Solo las respuestas confirmadas por el servidor se conservan si pierdes la conexión.</li></ul></div>
+<div class="acciones"><button id="comenzar" type="button" class="boton boton-principal">Comenzar examen</button><button id="regresarPrevio" type="button" class="boton boton-secundario">Volver</button></div></section>
+<section id="activo" hidden>
+<div class="barra"><div><small>Tiempo restante</small><div id="reloj" class="tiempo">—</div></div><div style="text-align:right"><small>Salidas registradas</small><div id="salidas" style="font-weight:700;color:#090944">0 / 3</div></div><small id="progresoTexto">0 contestadas</small><small id="guardado" style="text-align:right">Guardado</small><progress id="progreso" value="0" max="1"></progress></div>
+<div id="preguntas"></div>
+<button id="entregar" class="boton boton-principal" type="button">Entregar examen</button>
+<p class="ayuda">Tu calificación se calculará al entregar o cuando se agote el tiempo. Si hay un incidente, comunícate con tu docente.</p>
+</section>
+<section id="resultado" class="modulo centrado" hidden><h2 id="estadoFinal">Examen finalizado</h2><p id="tituloFinal"></p><div class="nota" id="nota">—</div><p id="detalleFinal"></p><button class="boton boton-principal" type="button" id="volverLista">Volver a mis exámenes</button></section>
+<a id="linkAcceso" class="regresar" href="./login.html?v=20261219" hidden>Volver al inicio de sesión</a>
+</main>
+<footer class="pie"><p><strong>ADEA © 2026</strong></p><p>Aula Digital de Evaluación Académica</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./config.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let cliente, usuario, token="", elegido=null, examenId=null, estado=null, respuestas={}, total=0, cola=Promise.resolve(), pendMem=[], oculto=false, reloj=null, relojHasta=0, confirmando=false, entregando=false, iniciando=false, cargando=false, revision=0, guardadoRevision=0;
+function mensaje(texto,tipo=""){ $("mensaje").textContent=texto;$("mensaje").className="mensaje"+(tipo?" "+tipo:"");$("mensaje").hidden=!texto; }
+function errorTexto(e){return e&&e.message?e.message:"Error de conexión";}
+function mostrar(id){for(const s of ["inicio","previo","activo","resultado"])$(s).hidden=s!==id;}
+function vigente(){return examenId&&estado==="en_curso";}
+function nombreEstado(s){return ({disponible:"Disponible",en_curso:"En curso",entregado:"Entregado",cancelado:"Cancelado",tiempo_agotado:"Tiempo agotado",cerrado:"Cerrado"})[s]||s;}
+function clavePend(){return "adea.salidas."+usuario.id+"."+examenId;}
+function pendientes(){try{const x=JSON.parse(sessionStorage.getItem(clavePend())||"[]");return Array.isArray(x)?x:[];}catch{return pendMem;}}
+function setPendientes(ids){pendMem=ids;try{sessionStorage.setItem(clavePend(),JSON.stringify(ids));}catch{}}
+function rpc(accion,datos=null,evento=null,id=examenId){return cliente.rpc("adea_examen_accion",{p_evaluacion_id:id,p_accion:accion,p_respuestas:datos,p_evento:evento});}
+async function lista(){
+    if(cargando)return;cargando=true;$("actualizar").disabled=true;mostrar("inicio");$("titulo").textContent="Mis exámenes";mensaje("Cargando exámenes…");
+    try{
+        const r=await cliente.rpc("adea_mis_examenes");if(r.error)throw r.error;
+        const cont=$("lista");cont.replaceChildren();
+        if(!r.data.length)cont.textContent="Todavía no tienes exámenes asignados.";
+        for(const e of r.data){
+            const ficha=document.createElement("div");ficha.className="ficha";const h=document.createElement("h3");h.textContent=e.titulo;
+            const d=document.createElement("p");d.textContent=[e.materia,e.grupo,e.duracion_minutos+" min",nombreEstado(e.estado_intento)].join(" · ");
+            ficha.append(h,d);
+            if(e.fecha_cierre){const f=document.createElement("p");f.textContent="Cierre: "+new Date(e.fecha_cierre).toLocaleString("es-MX");ficha.append(f);}
+            if(e.calificacion!==null){const p=document.createElement("strong");p.textContent="Calificación: "+Number(e.calificacion).toLocaleString("es-MX")+" / 10";ficha.append(p);}
+            if(["disponible","en_curso"].includes(e.estado_intento)){const b=document.createElement("button");b.className="boton boton-principal";b.type="button";b.textContent=e.estado_intento==="disponible"?"Ver instrucciones":"Continuar mi intento";
+                b.addEventListener("click",()=>e.estado_intento==="disponible"?preparar(e):comenzar(e));ficha.append(b);}
+            cont.append(ficha);
+        }
+        mensaje("");
+    }catch(e){mensaje("No fue posible consultar tus exámenes. "+errorTexto(e),"error");}
+    finally{cargando=false;$("actualizar").disabled=false;}
+}
+function preparar(e){elegido=e;mostrar("previo");$("titulo").textContent="Antes de comenzar";$("nombreExamen").textContent=e.titulo;$("datosExamen").textContent=[e.materia,e.grupo,e.duracion_minutos+" minutos",e.fecha_cierre?"Cierre: "+new Date(e.fecha_cierre).toLocaleString("es-MX"):""].filter(Boolean).join(" · ");$("instrucciones").textContent=e.instrucciones||"Selecciona una sola respuesta por pregunta.";mensaje("");window.scrollTo(0,0);}
+$("regresarPrevio").addEventListener("click",()=>lista());
+$("comenzar").addEventListener("click",()=>{if(elegido)comenzar(elegido);});
+async function comenzar(e){
+    if(iniciando||vigente())return;iniciando=true;$("comenzar").disabled=true;
+    examenId=e.evaluacion_id;estado=null;respuestas={};total=0;cola=Promise.resolve();revision=0;guardadoRevision=0;oculto=false;pendMem=[];
+    mensaje("Iniciando o recuperando tu intento…");
+    try{
+        const r=await rpc("iniciar");if(r.error)throw r.error;
+        if(r.data.estado!=="en_curso"){aplicar(r.data);return;}
+        estado="en_curso";respuestas=r.data.respuestas||{};total=r.data.total;
+        $("titulo").textContent=r.data.titulo;mostrar("activo");renderPreguntas(r.data.preguntas);aplicar(r.data);mensaje("");window.scrollTo(0,0);
+        actualizarReloj();
+        if(reloj)clearInterval(reloj);reloj=setInterval(actualizarReloj,500);
+        if(pendientes().length)await sincronizar();
+    }catch(er){if(!vigente()){examenId=null;estado=null;mostrar("previo");elegido=e;$("nombreExamen").textContent=e.titulo;$("instrucciones").textContent=e.instrucciones||"";}$("titulo").textContent="Examen";mensaje("No fue posible iniciar. "+errorTexto(er),"error");}
+    finally{iniciando=false;$("comenzar").disabled=false;}
+}
+function renderPreguntas(preguntas){
+    const cont=$("preguntas");cont.replaceChildren();
+    for(const q of preguntas){
+        const field=document.createElement("fieldset");const leg=document.createElement("legend");leg.textContent=q.numero+". "+q.texto;field.append(leg);
+        for(const letra of Object.keys(q.opciones).sort()){
+            const label=document.createElement("label");label.className="opcion";
+            const radio=document.createElement("input");radio.type="radio";radio.name="pregunta-"+q.numero;radio.value=letra;radio.checked=respuestas[q.numero]===letra;
+            radio.addEventListener("change",()=>{if(!vigente()||entregando)return;respuestas[q.numero]=letra;progreso();guardar();});
+            const span=document.createElement("span");span.textContent=letra+") "+q.opciones[letra];label.append(radio,span);field.append(label);
+        }
+        cont.append(field);
+    }
+    progreso();
+}
+function progreso(){const n=Object.keys(respuestas).length;$("progreso").max=Math.max(total,1);$("progreso").value=n;$("progresoTexto").textContent=n+" de "+total+" contestadas";}
+function aplicar(d){
+    if(!d||!examenId)return;
+    if(estado&&estado!=="en_curso"&&d.estado==="en_curso")return;
+    const anterior=Number($("salidas").dataset.cuenta||0);
+    estado=d.estado;total=d.total;
+    $("salidas").textContent=d.salidas+" / "+d.limite_salidas;$("salidas").dataset.cuenta=d.salidas;
+    if(estado!=="en_curso"){
+        if(reloj)clearInterval(reloj);reloj=null;setPendientes([]);
+        $("titulo").textContent="Resultado";$("estadoFinal").textContent=nombreEstado(d.estado);$("tituloFinal").textContent=d.titulo;
+        $("nota").textContent=d.calificacion===null?"—":Number(d.calificacion).toLocaleString("es-MX")+" / 10";
+        $("detalleFinal").textContent=d.estado==="cancelado"?"El examen se canceló por el número de salidas registradas. Si ocurrió un incidente, solicita revisión al docente.":d.aciertos+" de "+d.total+" respuestas correctas. "+(d.estado==="tiempo_agotado"?"Se agotó el tiempo.":"Entrega confirmada.");
+        mostrar("resultado");mensaje("");window.scrollTo(0,0);return;
+    }
+    relojHasta=performance.now()+Math.max(0,new Date(d.vence).getTime()-new Date(d.servidor_ahora).getTime());
+    if(d.salidas>anterior&&d.salidas>0)mensaje("Advertencia "+d.salidas+" de 2. Permanece en la página. La tercera salida registrada cancelará el examen.","alerta");
+}
+function bloquear(si){$("preguntas").querySelectorAll("input").forEach(i=>i.disabled=si);$("entregar").disabled=si;}
+function guardar(){
+    const copia={...respuestas},id=examenId,version=++revision;
+    $("guardado").textContent="Guardando…";
+    cola=cola.catch(()=>{}).then(async()=>{
+        if(id!==examenId||!vigente())return;
+        const r=await rpc("guardar",copia,null,id);
+        if(id!==examenId)return;
+        if(r.error)throw r.error;aplicar(r.data);guardadoRevision=Math.max(guardadoRevision,version);
+        if(version===revision&&vigente())$("guardado").textContent="Guardado";
+    }).catch(er=>{if(id===examenId&&vigente()){$("guardado").textContent="Sin confirmar";mensaje("No se confirmó el guardado. Mantén la conexión; al entregar se volverán a enviar tus respuestas.","error");}});
+}
+async function sincronizar(){
+    const id=examenId;
+    for(const evento of pendientes()){
+        if(id!==examenId||!vigente())return true;
+        const r=await rpc("salida",null,evento,id);
+        if(id!==examenId)return false;
+        if(r.error){mensaje("No se confirmó el registro de salida. Reconecta antes de entregar.","alerta");return false;}
+        setPendientes(pendientes().filter(x=>x!==evento));aplicar(r.data);
+    }
+    if(id===examenId&&vigente()){
+        const r=await rpc("estado",null,null,id);
+        if(id!==examenId)return false;
+        if(r.error){mensaje("No se pudo confirmar el estado del examen. Revisa tu conexión.","alerta");return false;}
+        aplicar(r.data);
+    }
+    return true;
+}
+function idEvento(){
+    if(typeof crypto.randomUUID==="function")return crypto.randomUUID();
+    const a=crypto.getRandomValues(new Uint8Array(16));a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;
+    const h=Array.from(a,n=>n.toString(16).padStart(2,"0")).join("");
+    return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+}
+function registrarOculta(){
+    if(!vigente()||oculto)return;oculto=true;
+    const evento=idEvento();setPendientes([...pendientes(),evento]);
+    if(token){
+        // keepalive es un intento de entrega: el evento se reenvía al regresar.
+        fetch(CONFIG.SUPABASE_URL+"/rest/v1/rpc/adea_examen_accion",{
+            method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_KEY,Authorization:"Bearer "+token},
+            body:JSON.stringify({p_evaluacion_id:examenId,p_accion:"salida",p_respuestas:null,p_evento:evento})
+        }).catch(()=>{});
+    }
+}
+let syncEnCurso=false;
+async function reconciliar(){
+    if(!vigente()||syncEnCurso)return;syncEnCurso=true;
+    try{await sincronizar();}catch{if(vigente())mensaje("Reconecta para confirmar el estado del examen.","alerta");}
+    finally{syncEnCurso=false;}
+}
+document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)registrarOculta();
+    else{oculto=false;reconciliar();}
+});
+window.addEventListener("pagehide",registrarOculta);
+window.addEventListener("online",reconciliar);
+function actualizarReloj(){
+    if(!vigente())return;
+    const ms=Math.max(0,relojHasta-performance.now()),s=Math.ceil(ms/1000);$("reloj").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+    if(ms===0&&!confirmando){confirmando=true;bloquear(true);$("guardado").textContent="Confirmando cierre…";
+        sincronizar().catch(()=>{}).finally(()=>{setTimeout(()=>{confirmando=false;if(vigente()&&relojHasta>performance.now()&&!entregando)bloquear(false);},2500);});
+    }
+}
+$("entregar").addEventListener("click",async()=>{
+    if(!vigente()||entregando)return;
+    const sin=total-Object.keys(respuestas).length;
+    if(!window.confirm((sin?"Quedan "+sin+" preguntas sin responder. ":"")+"¿Entregar definitivamente? No podrás volver a intentarlo."))return;
+    entregando=true;bloquear(true);$("guardado").textContent="Entregando…";
+    try{
+        await cola;
+        const ok=await sincronizar();if(!ok)throw Error("Hay eventos pendientes de confirmar. Revisa tu conexión.");
+        if(!vigente())return;
+        const r=await rpc("entregar",{...respuestas});if(r.error)throw r.error;aplicar(r.data);
+    }catch(er){if(vigente()){mensaje("No se pudo confirmar la entrega. "+errorTexto(er),"error");$("guardado").textContent="Sin confirmar";}}
+    finally{entregando=false;if(vigente()&&relojHasta>performance.now())bloquear(false);}
+});
+$("volverLista").addEventListener("click",()=>{examenId=null;estado=null;$("salidas").dataset.cuenta="0";lista();});
+$("actualizar").addEventListener("click",lista);
+$("salir").addEventListener("click",async()=>{if(vigente())return;try{await cliente.auth.signOut({scope:"local"});location.replace("./login.html?v=20261219");}catch{mensaje("No se pudo cerrar sesión.","error");}});
+async function iniciar(){try{
+    cliente=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_KEY);
+    const r=await cliente.auth.getUser();if(r.error||!r.data.user)throw Error("Inicia sesión con tu cuenta de estudiante.");
+    usuario=r.data.user;const p=await cliente.from("perfiles").select("nombre_completo,rol,activo").eq("id",usuario.id).maybeSingle();
+    if(p.error||!p.data||!p.data.activo||p.data.rol!=="estudiante")throw Error("Este panel es exclusivo para estudiantes activos.");
+    $("nombre").textContent=p.data.nombre_completo;
+    const s=await cliente.auth.getSession();token=s.data.session?.access_token||"";
+    cliente.auth.onAuthStateChange((_event,session)=>{token=session?.access_token||"";});
+    await lista();
+}catch(er){$("nombre").textContent="Acceso estudiantil requerido";$("linkAcceso").hidden=false;mensaje(errorTexto(er),"error");}}
+iniciar();
+</script>
+</body>
+</html>

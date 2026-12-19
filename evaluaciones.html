@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090944">
+<title>Exámenes | ADEA</title>
+<link rel="icon" href="./logo_ADEA.png"><link rel="stylesheet" href="./style.css">
+<style>
+[hidden]{display:none!important} main{width:100%;max-width:980px;margin:0 auto;padding:22px 16px 40px;flex:1}
+h1,h2,h3{color:#090944;line-height:1.25} h1{font-size:clamp(25px,4vw,34px);margin:8px 0} h2{font-size:20px;margin:0 0 16px} h3{font-size:17px;margin:0 0 6px}
+.sub{color:#64748b;margin:0 0 22px}.modulo{background:#fff;border:1px solid #e0e6ef;border-radius:18px;padding:clamp(16px,4vw,26px);margin:0 0 18px}.campo{margin:0 0 16px}.campo label{display:block;color:#090944;font-size:14px;font-weight:600;margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:11px;color:#17233c;min-height:48px;font-size:16px}
+textarea{min-height:200px;resize:vertical;font-family:ui-monospace,monospace;font-size:14px;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid #2861c5;outline-offset:2px}
+.ayuda{font-size:13px;color:#64748b;margin:5px 0 0}.mensaje{background:#edf2fc;color:#143b86;border-radius:10px;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
+.mensaje.error{background:#fee2e2;color:#991b1b}.mensaje.exito{background:#dcfce7;color:#166534}
+.grid{display:grid;gap:12px}.acciones{display:grid;gap:10px;margin-top:14px}.ficha{border:1px solid #e0e6ef;border-radius:12px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}.ficha p{margin:4px 0;color:#64748b;font-size:14px}
+.pregunta{border-top:1px solid #e0e6ef;padding:13px 0}.pregunta p{margin:0 0 7px;white-space:pre-wrap}.pregunta ul{margin:4px 0;padding-left:24px}.correcta{color:#166534;font-size:14px;font-weight:600}
+.regresar{display:block;text-align:center;padding:12px;color:#143b86;text-decoration:none}.etiqueta{display:inline-block;background:#edf2fc;color:#143b86;border-radius:20px;padding:3px 10px;font-size:12px}.etiqueta.publicado{background:#dcfce7;color:#166534}
+.scroll{max-height:340px;overflow:auto;padding:2px}.resultados{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid #e0e6ef;white-space:nowrap}th{color:#090944}
+@media(min-width:650px){.grid{grid-template-columns:1fr 1fr}.acciones.dos{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="encabezado"><div class="marca"><img src="./logo_ADEA.png" class="marca-icono" alt=""><span class="marca-nombre">ADEA</span></div><span class="version">Exámenes</span></header>
+<main>
+<h1>Gestión de exámenes</h1><p class="sub" id="identidad">Verificando acceso…</p>
+<div id="mensaje" class="mensaje" role="status" aria-live="polite">Cargando…</div>
+<div id="contenido" hidden>
+    <section class="modulo">
+    <h2>Crear examen desde TXT</h2>
+    <div class="campo"><label for="grupo">Grupo académico</label><select id="grupo"><option value="">Selecciona un grupo propio</option></select></div>
+    <div class="grid">
+    <div class="campo"><label for="duracion">Duración (minutos)</label><input id="duracion" type="number" min="1" max="480" step="1" value="10"></div>
+    <div class="campo"><label for="cierre">Fecha y hora límite (opcional)</label><input id="cierre" type="datetime-local"><p class="ayuda">Interpretada en la zona horaria de este dispositivo.</p></div>
+    </div>
+    <p class="ayuda">Un intento por estudiante. Dos advertencias; salida número tres: cancelación. Solo para el piloto.</p>
+    <div class="campo"><label for="archivo">Seleccionar archivo TXT</label><input id="archivo" type="file" accept=".txt,text/plain"></div>
+    <div class="campo"><label for="texto">O pega el contenido ADEA-TXT</label><textarea id="texto" spellcheck="false" placeholder="[METADATOS]&#10;VERSION: 1.0&#10;TITULO: Mi examen&#10;MATERIA: Mi materia"></textarea></div>
+    <button type="button" id="validar" class="boton boton-secundario">Validar y previsualizar</button>
+    <div id="vista" hidden style="margin-top:20px">
+    <h3 id="vtitulo"></h3><p id="vdetalle" class="ayuda"></p><div id="vpreguntas" class="scroll"></div>
+    <div class="acciones dos">
+    <button id="guardar" class="boton boton-secundario" type="button">Guardar borrador</button>
+    <button id="publicar" class="boton boton-principal" type="button">Guardar y publicar</button>
+    </div></div>
+    </section>
+    <section class="modulo"><h2>Mis exámenes</h2><div id="examenes"></div></section>
+    <section class="modulo" id="panelResultados" hidden><h2 id="tresultados">Resultados</h2><div id="resultados" class="resultados"></div><button id="exportar" type="button" class="boton boton-secundario" style="margin-top:14px" disabled>Exportar CSV para Excel</button></section>
+</div>
+<a class="regresar" href="./docente.html?v=002">Volver al panel docente</a>
+<a class="regresar" href="./login.html?v=20261219">Volver al acceso</a>
+</main>
+<footer class="pie"><p><strong>ADEA © 2026</strong></p><p>Aula Digital de Evaluación Académica</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./config.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let cliente,usuario, grupos=[], borrador=null, ocupado=false, datosResultados=[], tituloResultados="";
+function mensaje(texto,tipo=""){ $("mensaje").textContent=texto; $("mensaje").className="mensaje"+(tipo?" "+tipo:""); $("mensaje").hidden=!texto; }
+function errorTexto(e){return e && e.message ? e.message : "Error desconocido";}
+function controles(){["grupo","duracion","cierre","archivo","texto","validar","guardar","publicar"].forEach(id=>$(id).disabled=ocupado); $("examenes").querySelectorAll("button").forEach(b=>b.disabled=ocupado);}
+function invalidar(){borrador=null;$("vista").hidden=true;}
+function parsearTXT(raw){
+    if(typeof raw!=="string" || raw.length>500000) throw Error("Archivo vacío o demasiado grande (máx. 500 000 caracteres).");
+    const nombres=["METADATOS","INSTRUCCIONES","PREGUNTAS","CLAVE","FIN"];
+    const bloques={}; let actual=null,indice=-1;
+    for(const linea of raw.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n").split("\n")){
+        const encabezado=linea.trim().match(/^\[([A-Z]+)\]$/);
+        if(encabezado){const n=encabezado[1]; if(nombres[indice+1]!==n)throw Error("Se esperaba ["+nombres[indice+1]+"], no ["+n+"].");actual=n;indice++;bloques[n]=[];continue;}
+        if(!actual||actual==="FIN"){if(linea.trim())throw Error("Texto fuera de las secciones del formato ADEA.");continue;}
+        bloques[actual].push(linea);
+    }
+    if(indice!==4)throw Error("Faltan secciones o [FIN].");
+    const met={};
+    for(const l of bloques.METADATOS){if(!l.trim())continue;const m=l.match(/^\s*(VERSION|TITULO|MATERIA)\s*:\s*(.+?)\s*$/);if(!m||met[m[1]]!==undefined)throw Error("Metadato inválido o repetido: "+l);met[m[1]]=m[2];}
+    if(met.VERSION!=="1.0"||!met.TITULO||!met.MATERIA||met.TITULO.length>200||met.MATERIA.length>150)throw Error("Metadatos requeridos: VERSION: 1.0, TITULO y MATERIA.");
+    const instrucciones=bloques.INSTRUCCIONES.join("\n").trim();
+    if(instrucciones.length>30000)throw Error("Las instrucciones son demasiado largas.");
+    const preguntas=[];let q=null;
+    for(const linea of bloques.PREGUNTAS){const l=linea.trim();if(!l)continue;
+        let m=l.match(/^(\d+)\.\s+(.+)$/);
+        if(m){if(+m[1]!==preguntas.length+1||m[2].length>2500)throw Error("Preguntas consecutivas desde 1, máximo 2500 caracteres.");q={numero:+m[1],texto:m[2],opciones:{}};preguntas.push(q);continue;}
+        m=l.match(/^([ABCD])\)\s+(.+)$/);
+        if(!m||!q||Object.prototype.hasOwnProperty.call(q.opciones,m[1])||m[2].length>1000)throw Error("Opción inválida o repetida: "+l);
+        q.opciones[m[1]]=m[2].trim();
+    }
+    if(preguntas.length<1||preguntas.length>200)throw Error("Se requieren entre 1 y 200 preguntas.");
+    const clave={};
+    for(const linea of bloques.CLAVE){if(!linea.trim())continue;const m=linea.trim().match(/^(\d+)\s*=\s*([ABCD])$/);if(!m||+m[1]<1||+m[1]>preguntas.length||Object.prototype.hasOwnProperty.call(clave,+m[1]))throw Error("Clave inválida o repetida: "+linea);clave[+m[1]]=m[2];}
+    for(const p of preguntas){const letras=Object.keys(p.opciones).sort().join("");if(!["AB","ABCD"].includes(letras)||!Object.prototype.hasOwnProperty.call(p.opciones,clave[p.numero]))throw Error("Pregunta "+p.numero+": requiere A/B o A/B/C/D y una respuesta correcta válida.");p.correcta=clave[p.numero];}
+    return {titulo:met.TITULO,materia:met.MATERIA,instrucciones,preguntas};
+}
+$("archivo").addEventListener("change",async()=>{invalidar();const f=$("archivo").files[0];if(!f)return;try{if(f.size>600000)throw Error("El TXT excede el tamaño permitido.");$("texto").value=await f.text();mensaje("TXT cargado. Pulsa Validar y previsualizar.");}catch(e){mensaje(errorTexto(e),"error");}});
+$("texto").addEventListener("input",invalidar);
+$("validar").addEventListener("click",()=>{try{
+    borrador=parsearTXT($("texto").value);$("vtitulo").textContent=borrador.titulo;
+    $("vdetalle").textContent=borrador.materia+" · "+borrador.preguntas.length+" preguntas · clave privada";
+    const vp=$("vpreguntas");vp.replaceChildren();
+    if(borrador.instrucciones){const pre=document.createElement("p");pre.style.whiteSpace="pre-wrap";pre.textContent=borrador.instrucciones;vp.append(pre);}
+    for(const p of borrador.preguntas){const d=document.createElement("div");d.className="pregunta";const t=document.createElement("p");t.textContent=p.numero+". "+p.texto;d.append(t);
+        const ul=document.createElement("ul");for(const letra of Object.keys(p.opciones).sort()){const li=document.createElement("li");li.textContent=letra+") "+p.opciones[letra];ul.append(li);}d.append(ul);
+        const c=document.createElement("span");c.className="correcta";c.textContent="Correcta: "+p.correcta;d.append(c);vp.append(d);}
+    $("vista").hidden=false;mensaje("TXT válido. Revisa la vista y publica cuando estés listo.","exito");
+}catch(e){invalidar();mensaje(errorTexto(e),"error");}});
+async function publicarId(id){const r=await cliente.rpc("adea_publicar_examen",{p_evaluacion_id:id});if(r.error)throw r.error;}
+async function guardar(publicar){
+    if(ocupado||!borrador)return;
+    const grupo=$("grupo").value,duracion=Number($("duracion").value),cierre=$("cierre").value;
+    if(!grupo||!Number.isInteger(duracion)||duracion<1||duracion>480){mensaje("Selecciona grupo y duración de 1 a 480 minutos.","error");return;}
+    const fecha=cierre?new Date(cierre):null;if(fecha&&(!Number.isFinite(fecha.getTime())||fecha<=new Date())){mensaje("La fecha de cierre debe estar en el futuro.","error");return;}
+    if(publicar&&!window.confirm("¿Publicar este examen para todos los estudiantes inscritos en el grupo seleccionado? El examen no podrá editarse en esta versión piloto."))return;
+    ocupado=true;controles();mensaje("Guardando examen…");
+    let id=null;
+    try{
+        const r=await cliente.from("evaluaciones").insert({...borrador,docente_id:usuario.id,grupo_id:grupo,tipo:"examen",duracion_minutos:duracion,fecha_cierre:fecha?fecha.toISOString():null,intentos_maximos:1,salidas_para_cancelar:3,estado:"borrador"}).select("id").single();
+        if(r.error)throw r.error;id=r.data.id;
+        if(publicar)await publicarId(id);
+        $("texto").value="";$("archivo").value="";invalidar();
+        await cargarExamenes();mensaje(publicar?"Examen publicado. Los estudiantes inscritos ya pueden verlo.":"Borrador guardado.","exito");
+    }catch(e){if(id){invalidar();await cargarExamenes().catch(()=>{});}mensaje((id?"Se guardó el borrador, pero no se confirmó la publicación. Consulta Mis exámenes. ":"No se pudo guardar. ")+errorTexto(e),"error");}
+    finally{ocupado=false;controles();}
+}
+$("guardar").addEventListener("click",()=>guardar(false));$("publicar").addEventListener("click",()=>guardar(true));
+function boton(etiqueta,accion){const b=document.createElement("button");b.type="button";b.className="boton boton-secundario";b.textContent=etiqueta;b.addEventListener("click",accion);return b;}
+async function cargarExamenes(){
+    const r=await cliente.from("evaluaciones").select("id,titulo,materia,estado,duracion_minutos,fecha_cierre,grupo_id").eq("docente_id",usuario.id).order("fecha_creacion",{ascending:false});
+    if(r.error)throw r.error;const lista=$("examenes");lista.replaceChildren();if(!r.data.length){lista.textContent="Todavía no hay exámenes.";return;}
+    for(const e of r.data){const d=document.createElement("div");d.className="ficha";const t=document.createElement("h3");t.textContent=e.titulo;const estado=document.createElement("span");estado.className="etiqueta "+e.estado;estado.textContent=e.estado;
+        const p=document.createElement("p");p.textContent=[grupos.find(g=>g.id===e.grupo_id)?.nombre||"Grupo",e.materia,e.duracion_minutos+" min",e.fecha_cierre?"Cierre: "+new Date(e.fecha_cierre).toLocaleString("es-MX"):"Sin fecha límite"].join(" · ");
+        d.append(t,estado,p);const acciones=document.createElement("div");acciones.className="acciones";
+        if(e.estado==="borrador")acciones.append(boton("Publicar borrador",async()=>{if(ocupado||!window.confirm("¿Publicar "+e.titulo+" en su grupo?"))return;ocupado=true;controles();try{await publicarId(e.id);await cargarExamenes();mensaje("Examen publicado.","exito");}catch(er){mensaje(errorTexto(er),"error");}finally{ocupado=false;controles();}}));
+        else acciones.append(boton("Ver resultados",()=>verResultados(e)));
+        d.append(acciones);lista.append(d);
+    }
+    controles();
+}
+async function verResultados(e){
+    if(ocupado)return;ocupado=true;controles();mensaje("Consultando resultados…");$("exportar").disabled=true;
+    try{const r=await cliente.rpc("adea_resultados_examen",{p_evaluacion_id:e.id});if(r.error)throw r.error;
+        datosResultados=r.data||[];tituloResultados=e.titulo;$("tresultados").textContent="Resultados: "+e.titulo;const cont=$("resultados");cont.replaceChildren();
+        if(!datosResultados.length)cont.textContent="Todavía no hay intentos.";
+        else{const tabla=document.createElement("table");const header=document.createElement("tr");for(const h of ["Estudiante","Estado","Nota /10","Salidas","Finalización"]){const td=document.createElement("th");td.textContent=h;header.append(td);}tabla.append(header);
+            for(const a of datosResultados){const tr=document.createElement("tr");for(const v of [a.nombre_completo,a.estado,a.calificacion??"—",a.salidas,a.fin?new Date(a.fin).toLocaleString("es-MX"):"—"]){const td=document.createElement("td");td.textContent=v;tr.append(td);}tabla.append(tr);}cont.append(tabla);}
+        $("panelResultados").hidden=false;$("exportar").disabled=!datosResultados.length;mensaje("");$("panelResultados").scrollIntoView({behavior:"smooth"});
+    }catch(er){mensaje(errorTexto(er),"error");}finally{ocupado=false;controles();}
+}
+$("exportar").addEventListener("click",()=>{
+    if(!datosResultados.length)return;
+    const celda=v=>{let s=String(v??"");if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+    const filas=[["Estudiante","Estado","Calificación / 10","Aciertos","Salidas","Finalización"],...datosResultados.map(a=>[a.nombre_completo,a.estado,a.calificacion,a.aciertos,a.salidas,a.fin])];
+    const csv="\uFEFF"+filas.map(r=>r.map(celda).join(",")).join("\r\n");
+    const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download=(tituloResultados.replace(/[^\w\-]+/g,"_").slice(0,80)||"resultados")+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+async function iniciar(){try{
+    cliente=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_KEY);
+    const r=await cliente.auth.getUser();if(r.error||!r.data.user)throw Error("Inicia sesión como docente o administrador.");
+    usuario=r.data.user;const p=await cliente.from("perfiles").select("nombre_completo,rol,activo").eq("id",usuario.id).maybeSingle();
+    if(p.error||!p.data||!p.data.activo||!["docente","administrador"].includes(p.data.rol))throw Error("Acceso no autorizado.");
+    $("identidad").textContent=p.data.nombre_completo;
+    const g=await cliente.from("grupos").select("id,nombre,materia,periodo").eq("docente_id",usuario.id).eq("activo",true).order("nombre");if(g.error)throw g.error;grupos=g.data||[];
+    for(const item of grupos){const o=document.createElement("option");o.value=item.id;o.textContent=[item.nombre,item.materia,item.periodo].filter(Boolean).join(" · ");$("grupo").append(o);}
+    await cargarExamenes();$("contenido").hidden=false;mensaje(grupos.length?"":"Primero crea un grupo propio.");
+}catch(e){$("identidad").textContent="No se pudo abrir el módulo";mensaje(errorTexto(e),"error");}}
+iniciar();
+</script>
+</body>
+</html>
