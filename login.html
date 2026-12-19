@@ -367,11 +367,22 @@
 
             document.getElementById("nombrePerfil")
                 .textContent = perfil.nombre_completo;
+
 if (perfil.rol === "administrador") {
 
-    window.location.replace("./admin.html?v=005");
+    window.location.replace("./admin.html?v=006");
 
     return;
+
+}
+
+if (perfil.rol === "docente") {
+
+    window.location.replace("./docente.html?v=001");
+
+    return;
+
+}
 
 }
             
