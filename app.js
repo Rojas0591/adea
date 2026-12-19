@@ -1,14 +1,12 @@
 
-/* ==================================================
+/* ==========================================
    ADEA - Aula Digital de Evaluación Académica
    Archivo principal de JavaScript
-   Versión: 0.0.1
-   ================================================== */
-
-
-/* 1. CONFIGURACION GENERAL */
+   Versión: 0.0.2
+   ========================================== */
 
 "use strict";
+
 
 const ADEA = Object.freeze({
 
@@ -16,78 +14,71 @@ const ADEA = Object.freeze({
 
     nombreCompleto: "Aula Digital de Evaluación Académica",
 
-    version: "0.0.1",
+    version: "0.0.2",
 
     autor: "M.C. Israel Rojas Rosas",
 
     idioma: "es-MX",
 
-    entorno: "desarrollo",
-
-    autenticacionActiva: false
+    entorno: "desarrollo"
 
 });
 
 
-/* 2. INICIALIZACION */
-
-document.addEventListener("DOMContentLoaded", iniciarADEA);
+document.addEventListener(
+    "DOMContentLoaded",
+    iniciarADEA
+);
 
 
 function iniciarADEA() {
-
-    console.info("==============================");
-
-    console.info(ADEA.nombreCompleto);
-
-    console.info("Versión: " + ADEA.version);
-
-    console.info("Entorno: " + ADEA.entorno);
-
-    console.info("==============================");
 
     configurarAccesos();
 
     actualizarEstadoConexion();
 
+    console.info("ADEA v" + ADEA.version);
+
 }
 
 
-/* 3. CONFIGURACION DE ACCESOS */
-
 function configurarAccesos() {
 
-    const botones = [
+    const accesos = [
 
-        document.getElementById("btnEstudiante"),
+        "btnEstudiante",
 
-        document.getElementById("btnDocente"),
+        "btnDocente",
 
-        document.getElementById("btnAdministrador")
+        "btnAdministrador"
 
     ];
 
-    botones.forEach(function(boton) {
+    accesos.forEach(function(id) {
+
+        const boton = document.getElementById(id);
 
         if (!boton) return;
 
-        // Mantener los accesos deshabilitados
-        // hasta implementar la autenticación.
+        boton.disabled = false;
 
-        boton.disabled = true;
+        boton.removeAttribute("title");
 
-        boton.title = "Módulo en desarrollo";
+        boton.addEventListener("click", function() {
+
+            window.location.href = "./login.html";
+
+        });
 
     });
 
 }
 
 
-/* 4. ESTADO DE CONEXION */
-
 function actualizarEstadoConexion() {
 
-    const estado = document.querySelector(".estado-sistema");
+    const estado =
+        document.querySelector(".estado-sistema");
 
     if (!estado) return;
 
@@ -106,7 +97,7 @@ function actualizarEstadoConexion() {
     const mensaje = document.createElement("span");
 
     mensaje.textContent = conectado
-        ? "Plataforma en desarrollo · En línea"
+        ? "Plataforma en desarrollo"
         : "Sin conexión a la red";
 
     estado.replaceChildren(indicador, mensaje);
@@ -114,11 +105,15 @@ function actualizarEstadoConexion() {
 }
 
 
-/* 5. EVENTOS DE CONEXION */
+window.addEventListener(
+    "online",
+    actualizarEstadoConexion
+);
 
-window.addEventListener("online", actualizarEstadoConexion);
-
-window.addEventListener("offline", actualizarEstadoConexion);
+window.addEventListener(
+    "offline",
+    actualizarEstadoConexion
+);
 
 
 /* FIN DEL ARCHIVO */
