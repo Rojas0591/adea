@@ -367,7 +367,14 @@
 
             document.getElementById("nombrePerfil")
                 .textContent = perfil.nombre_completo;
+if (perfil.rol === "administrador") {
 
+    window.location.replace("./admin.html");
+
+    return;
+
+}
+            
             const roles = {
                 administrador: "Administrador",
                 docente: "Docente",
