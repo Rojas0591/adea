@@ -66,7 +66,7 @@ function configurarAccesos() {
 
         boton.addEventListener("click", function() {
 
-            window.location.href = "./login.html";
+            window.location.href = "./login.html?v=20261219";
 
         });
 
