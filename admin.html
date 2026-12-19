@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#090944">
+
+    <title>Administración | ADEA</title>
+
+    <link rel="icon" href="./logo_ADEA.png">
+
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .panel {
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px 16px;
+            flex: 1;
+        }
+
+        .saludo {
+            margin-bottom: 25px;
+        }
+
+        .saludo h1 {
+            color: #090944;
+            font-size: 27px;
+            margin: 0 0 10px;
+        }
+
+        .saludo p {
+            color: #64748B;
+            margin: 5px 0;
+        }
+
+        .rol {
+            display: inline-block;
+            background: #DCFCE7;
+            color: #166534;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .estadistica {
+            background: white;
+            border: 1px solid #E0E6EF;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .estadistica span {
+            display: block;
+            color: #64748B;
+            font-size: 14px;
+        }
+
+        .estadistica strong {
+            display: block;
+            font-size: 42px;
+            color: #090944;
+        }
+
+        .modulo {
+            background: white;
+            border: 1px solid #E0E6EF;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .modulo h2 {
+            color: #090944;
+            font-size: 20px;
+            margin-top: 0;
+        }
+
+        .grupo {
+            border: 1px solid #E0E6EF;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 12px 0;
+        }
+
+        .grupo strong {
+            display: block;
+            color: #143B86;
+            overflow-wrap: anywhere;
+        }
+
+        .grupo p {
+            margin: 4px 0;
+            color: #64748B;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .mensaje {
+            padding: 16px;
+            border-radius: 10px;
+            background: #EDF2FC;
+            margin: 15px 0;
+            color: #143B86;
+        }
+
+        .navegacion {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .navegacion a {
+            color: #143B86;
+            text-decoration: none;
+        }
+
+        @media (min-width: 768px) {
+
+            .panel {
+                padding: 40px 30px;
+            }
+
+            .saludo h1 {
+                font-size: 34px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header class="encabezado">
+
+        <div class="marca">
+
+            <img src="./logo_ADEA.png"
+                 class="marca-icono"
+                 alt="">
+
+            <span class="marca-nombre">ADEA</span>
+
+        </div>
+
+        <span class="version">Administración</span>
+
+    </header>
+
+
+    <main class="panel">
+
+        <div id="estado"
+             class="mensaje"
+             role="status">
+
+            Verificando sesión...
+
+        </div>
+
+
+        <!-- PANEL ADMINISTRATIVO -->
+
+        <section id="panelAdmin" hidden>
+
+            <section class="saludo">
+
+                <h1>Panel administrativo</h1>
+
+                <p id="nombreAdmin"></p>
+
+                <span class="rol">Administrador</span>
+
+            </section>
+
+
+            <section class="estadistica">
+
+                <span>Grupos registrados</span>
+
+                <strong id="totalGrupos">—</strong>
+
+            </section>
+
+
+            <section class="modulo">
+
+                <h2>Grupos académicos</h2>
+
+                <div id="listaGrupos">
+
+                    Cargando grupos...
+
+                </div>
+
+                <button
+                    type="button"
+                    id="btnActualizar"
+                    class="boton boton-secundario">
+
+                    Actualizar grupos
+
+                </button>
+
+            </section>
+
+
+            <button
+                type="button"
+                id="btnSalir"
+                class="boton boton-principal">
+
+                Cerrar sesión
+
+            </button>
+
+        </section>
+
+
+        <div class="navegacion">
+
+            <a href="./login.html">
+                Volver al acceso
+            </a>
+
+        </div>
+
+    </main>
+
+
+    <footer class="pie">
+
+        <p><strong>ADEA © 2026</strong></p>
+
+        <p>Aula Digital de Evaluación Académica</p>
+
+    </footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="./config.js"></script>
+
+
+    <script>
+
+        "use strict";
+
+        let cliente = null;
+
+        const panel =
+            document.getElementById("panelAdmin");
+
+        const estado =
+            document.getElementById("estado");
+
+
+        function bloquearPanel(mensaje) {
+
+            panel.hidden = true;
+
+            document.getElementById("listaGrupos")
+                .replaceChildren();
+
+            document.getElementById("nombreAdmin")
+                .textContent = "";
+
+            document.getElementById("totalGrupos")
+                .textContent = "—";
+
+            estado.textContent = mensaje;
+
+            estado.hidden = false;
+
+        }
+
+
+        async function verificarAdministrador() {
+
+            const { data, error } =
+                await cliente.auth.getUser();
+
+            if (error || !data.user) {
+
+                bloquearPanel(
+                    "Inicia sesión para acceder al panel."
+                );
+
+                return false;
+
+            }
+
+
+            const { data: perfil, error: errorPerfil } =
+                await cliente
+
+                    .from("perfiles")
+
+                    .select("nombre_completo, rol, activo")
+
+                    .eq("id", data.user.id)
+
+                    .maybeSingle();
+
+
+            if (
+                errorPerfil ||
+                !perfil ||
+                !perfil.activo ||
+                perfil.rol !== "administrador"
+            ) {
+
+                bloquearPanel(
+                    "No tienes acceso autorizado " +
+                    "al panel administrativo."
+                );
+
+                return false;
+
+            }
+
+
+            document.getElementById("nombreAdmin")
+                .textContent = perfil.nombre_completo;
+
+            return true;
+
+        }
+
+
+        async function cargarGrupos() {
+
+            const lista =
+                document.getElementById("listaGrupos");
+
+            const total =
+                document.getElementById("totalGrupos");
+
+            const boton =
+                document.getElementById("btnActualizar");
+
+            boton.disabled = true;
+
+            total.textContent = "—";
+
+            lista.textContent = "Consultando grupos...";
+
+            try {
+
+                if (!await verificarAdministrador()) {
+                    return;
+                }
+
+                const { data, error, count } = await cliente
+
+                    .from("grupos")
+
+                    .select(
+                        "nombre, materia, periodo, activo",
+                        { count: "exact" }
+                    )
+
+                    .order("nombre")
+
+                    .limit(100);
+
+                if (error) throw error;
+
+                total.textContent = count ?? "—";
+
+                lista.replaceChildren();
+
+                if (data.length === 0) {
+
+                    lista.textContent =
+                        "Todavía no hay grupos registrados.";
+
+                } else {
+
+                    data.forEach(function(grupo) {
+
+                        const tarjeta =
+                            document.createElement("article");
+
+                        tarjeta.className = "grupo";
+
+                        const nombre =
+                            document.createElement("strong");
+
+                        nombre.textContent = grupo.nombre;
+
+                        const materia =
+                            document.createElement("p");
+
+                        materia.textContent =
+                            "Materia: " + grupo.materia;
+
+                        const periodo =
+                            document.createElement("p");
+
+                        periodo.textContent =
+                            "Periodo: " +
+                            (grupo.periodo || "Sin definir");
+
+                        const estadoGrupo =
+                            document.createElement("p");
+
+                        estadoGrupo.textContent =
+                            grupo.activo
+                                ? "Estado: Activo"
+                                : "Estado: Inactivo";
+
+                        tarjeta.append(
+                            nombre,
+                            materia,
+                            periodo,
+                            estadoGrupo
+                        );
+
+                        lista.appendChild(tarjeta);
+
+                    });
+
+                    if (count > 100) {
+
+                        const aviso =
+                            document.createElement("p");
+
+                        aviso.textContent =
+                            "Se muestran los primeros 100 grupos.";
+
+                        lista.appendChild(aviso);
+
+                    }
+
+                }
+
+                panel.hidden = false;
+
+                estado.hidden = true;
+
+            } catch (error) {
+
+                bloquearPanel(
+                    "No fue posible consultar los grupos. " +
+                    "Verifica tu conexión e intenta nuevamente."
+                );
+
+            } finally {
+
+                boton.disabled = false;
+
+            }
+
+        }
+
+
+        async function iniciarPanel() {
+
+            try {
+
+                cliente = window.supabase.createClient(
+
+                    CONFIG.SUPABASE_URL,
+
+                    CONFIG.SUPABASE_KEY
+
+                );
+
+                cliente.auth.onAuthStateChange(
+                    function(evento) {
+
+                        if (evento === "SIGNED_OUT") {
+
+                            bloquearPanel(
+                                "Tu sesión ha finalizado."
+                            );
+
+                        }
+
+                    }
+                );
+
+                await cargarGrupos();
+
+            } catch (error) {
+
+                bloquearPanel(
+                    "No fue posible conectar con el servidor."
+                );
+
+            }
+
+        }
+
+
+        document.getElementById("btnActualizar")
+
+            .addEventListener("click", cargarGrupos);
+
+
+        document.getElementById("btnSalir")
+
+            .addEventListener("click", async function() {
+
+                this.disabled = true;
+
+                try {
+
+                    await cliente.auth.signOut({
+                        scope: "local"
+                    });
+
+                    window.location.replace("./login.html");
+
+                } catch (error) {
+
+                    bloquearPanel(
+                        "No se pudo completar el cierre de sesión."
+                    );
+
+                    this.disabled = false;
+
+                }
+
+            });
+
+
+        window.addEventListener("pageshow", function(evento) {
+
+            if (evento.persisted) {
+
+                window.location.reload();
+
+            }
+
+        });
+
+
+        iniciarPanel();
+
+    </script>
+
+</body>
+
+</html>
