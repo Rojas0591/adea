@@ -1,0 +1,811 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#090944">
+
+    <title>Panel docente | ADEA</title>
+
+    <link rel="icon" href="./logo_ADEA.png">
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .panel {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 25px 16px;
+            flex: 1;
+        }
+
+        h1, h2 {
+            color: #090944;
+        }
+
+        h1 {
+            font-size: 28px;
+        }
+
+        h2 {
+            font-size: 21px;
+            margin-top: 0;
+        }
+
+        .subtitulo {
+            color: #64748B;
+        }
+
+        .modulo {
+            background: white;
+            border: 1px solid #E0E6EF;
+            border-radius: 18px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        .contador {
+            color: #090944;
+            font-size: 42px;
+            font-weight: 800;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+        }
+
+        .campo label {
+            display: block;
+            color: #090944;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .campo input,
+        .campo textarea {
+
+            width: 100%;
+            min-height: 50px;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            padding: 13px;
+            font-size: 16px;
+
+        }
+
+        .campo input:focus,
+        .campo textarea:focus {
+
+            outline: 2px solid #2861C5;
+            outline-offset: 2px;
+
+        }
+
+        .grupo {
+            border: 1px solid #E0E6EF;
+            border-radius: 10px;
+            margin: 12px 0;
+            padding: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .grupo strong {
+            color: #143B86;
+            font-size: 18px;
+        }
+
+        .grupo p {
+            color: #64748B;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        .mensaje {
+            padding: 15px;
+            border-radius: 10px;
+            background: #EDF2FC;
+            color: #143B86;
+            margin: 15px 0;
+        }
+
+        .mensaje.exito {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .mensaje.error {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .regresar {
+            display: block;
+            text-align: center;
+            margin: 20px 0;
+            text-decoration: none;
+            color: #143B86;
+        }
+
+        @media (min-width: 768px) {
+
+            .panel {
+                padding: 40px 30px;
+            }
+
+            .campos-dobles {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header class="encabezado">
+
+        <div class="marca">
+
+            <img src="./logo_ADEA.png"
+                 class="marca-icono"
+                 alt="">
+
+            <span class="marca-nombre">ADEA</span>
+
+        </div>
+
+        <span class="version">Docentes</span>
+
+    </header>
+
+
+    <main class="panel">
+
+        <div id="estado"
+             class="mensaje"
+             role="status">
+
+            Verificando permisos...
+
+        </div>
+
+
+        <section id="panelDocente" hidden>
+
+            <h1>Panel docente</h1>
+
+            <p id="nombreDocente"
+               class="subtitulo"></p>
+
+
+            <!-- CONTADOR DE GRUPOS -->
+
+            <section class="modulo">
+
+                <p class="subtitulo">
+                    Mis grupos registrados
+                </p>
+
+                <strong id="totalGrupos"
+                        class="contador">—</strong>
+
+            </section>
+
+
+            <!-- CREAR GRUPOS -->
+
+            <section class="modulo">
+
+                <h2>Crear grupo académico</h2>
+
+                <form id="formGrupo">
+
+                    <div class="campos-dobles">
+
+                        <div class="campo">
+
+                            <label for="nombreGrupo">
+                                Nombre del grupo
+                            </label>
+
+                            <input
+                                id="nombreGrupo"
+                                type="text"
+                                maxlength="80"
+                                placeholder="Ej. NEU-01"
+                                required>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="materia">
+                                Materia
+                            </label>
+
+                            <input
+                                id="materia"
+                                type="text"
+                                maxlength="150"
+                                required>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="periodo">
+                            Periodo académico
+                        </label>
+
+                        <input
+                            id="periodo"
+                            type="text"
+                            maxlength="50"
+                            placeholder="Ej. 2027-1">
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="descripcion">
+                            Descripción (opcional)
+                        </label>
+
+                        <textarea
+                            id="descripcion"
+                            maxlength="500"
+                            rows="3"></textarea>
+
+                    </div>
+
+
+                    <button
+                        id="btnCrear"
+                        type="submit"
+                        class="boton boton-principal">
+
+                        Crear grupo
+
+                    </button>
+
+                </form>
+
+
+                <div id="resultado"
+                     class="mensaje"
+                     role="status"
+                     hidden></div>
+
+            </section>
+
+
+            <!-- MIS GRUPOS -->
+
+            <section class="modulo">
+
+                <h2>Mis grupos académicos</h2>
+
+                <div id="misGrupos">
+                    Cargando información...
+                </div>
+
+                <button
+                    type="button"
+                    id="btnActualizar"
+                    class="boton boton-secundario">
+
+                    Actualizar grupos
+
+                </button>
+
+            </section>
+
+
+            <a id="enlaceAdmin"
+               href="./admin.html?v=005"
+               class="regresar"
+               hidden>
+
+                Volver al panel administrativo
+
+            </a>
+
+
+            <button
+                type="button"
+                id="btnSalir"
+                class="boton boton-secundario">
+
+                Cerrar sesión
+
+            </button>
+
+        </section>
+
+
+        <a href="./login.html" class="regresar">
+            Volver al acceso
+        </a>
+
+    </main>
+
+
+    <footer class="pie">
+
+        <p><strong>ADEA © 2026</strong></p>
+
+        <p>Aula Digital de Evaluación Académica</p>
+
+    </footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="./config.js"></script>
+
+
+    <script>
+
+        "use strict";
+
+        let cliente = null;
+
+        const panel =
+            document.getElementById("panelDocente");
+
+        const estado =
+            document.getElementById("estado");
+
+        const formulario =
+            document.getElementById("formGrupo");
+
+        const botonCrear =
+            document.getElementById("btnCrear");
+
+
+        function bloquearAcceso(texto) {
+
+            panel.hidden = true;
+
+            document.getElementById("nombreDocente")
+                .textContent = "";
+
+            document.getElementById("misGrupos")
+                .replaceChildren();
+
+            document.getElementById("totalGrupos")
+                .textContent = "—";
+
+            estado.textContent = texto;
+
+            estado.className = "mensaje error";
+
+            estado.hidden = false;
+
+        }
+
+
+        async function verificarDocente() {
+
+            const { data, error } =
+                await cliente.auth.getUser();
+
+
+            if (error || !data.user) {
+
+                bloquearAcceso("Debes iniciar sesión.");
+
+                return null;
+
+            }
+
+
+            const { data: perfil, error: errorPerfil } =
+                await cliente
+
+                    .from("perfiles")
+
+                    .select("nombre_completo, rol, activo")
+
+                    .eq("id", data.user.id)
+
+                    .maybeSingle();
+
+
+            if (
+                errorPerfil ||
+                !perfil ||
+                !perfil.activo ||
+                !["docente", "administrador"]
+                    .includes(perfil.rol)
+            ) {
+
+                bloquearAcceso(
+                    "No tienes acceso al panel docente."
+                );
+
+                return null;
+
+            }
+
+
+            document.getElementById("nombreDocente")
+                .textContent =
+                    "Bienvenido: " + perfil.nombre_completo;
+
+
+            document.getElementById("enlaceAdmin")
+                .hidden = perfil.rol !== "administrador";
+
+
+            return data.user;
+
+        }
+
+
+        function mostrarResultado(texto, tipo) {
+
+            const resultado =
+                document.getElementById("resultado");
+
+            resultado.textContent = texto;
+
+            resultado.className = "mensaje " + tipo;
+
+            resultado.hidden = false;
+
+        }
+
+
+        async function cargarGrupos() {
+
+            const lista =
+                document.getElementById("misGrupos");
+
+            const total =
+                document.getElementById("totalGrupos");
+
+            const boton =
+                document.getElementById("btnActualizar");
+
+            boton.disabled = true;
+
+            total.textContent = "—";
+
+            lista.textContent = "Consultando grupos...";
+
+
+            try {
+
+                const usuario =
+                    await verificarDocente();
+
+                if (!usuario) return;
+
+
+                const { data, error, count } =
+                    await cliente
+
+                        .from("grupos")
+
+                        .select(
+                            "nombre, materia, periodo, activo",
+                            { count: "exact" }
+                        )
+
+                        .eq("docente_id", usuario.id)
+
+                        .order("nombre")
+
+                        .limit(100);
+
+
+                if (error) throw error;
+
+
+                total.textContent = count ?? "—";
+
+                lista.replaceChildren();
+
+
+                if (data.length === 0) {
+
+                    lista.textContent =
+                        "Todavía no tienes grupos registrados.";
+
+                } else {
+
+                    data.forEach(function(grupo) {
+
+                        const tarjeta =
+                            document.createElement("article");
+
+                        tarjeta.className = "grupo";
+
+                        const titulo =
+                            document.createElement("strong");
+
+                        titulo.textContent = grupo.nombre;
+
+                        tarjeta.appendChild(titulo);
+
+                        const detalles = [
+
+                            "Materia: " + grupo.materia,
+
+                            "Periodo: " +
+                            (grupo.periodo || "Sin definir"),
+
+                            "Estado: " +
+                            (grupo.activo ? "Activo" : "Inactivo")
+
+                        ];
+
+                        detalles.forEach(function(texto) {
+
+                            const parrafo =
+                                document.createElement("p");
+
+                            parrafo.textContent = texto;
+
+                            tarjeta.appendChild(parrafo);
+
+                        });
+
+                        lista.appendChild(tarjeta);
+
+                    });
+
+                    if (count > 100) {
+
+                        const aviso =
+                            document.createElement("p");
+
+                        aviso.textContent =
+                            "Se muestran los primeros 100 grupos.";
+
+                        lista.appendChild(aviso);
+
+                    }
+
+                }
+
+                panel.hidden = false;
+
+                estado.hidden = true;
+
+
+            } catch {
+
+                bloquearAcceso(
+                    "No fue posible consultar tus grupos."
+                );
+
+            } finally {
+
+                boton.disabled = false;
+
+            }
+
+        }
+
+
+        formulario.addEventListener(
+            "submit",
+            async function(evento) {
+
+                evento.preventDefault();
+
+                if (botonCrear.disabled) return;
+
+                botonCrear.disabled = true;
+
+                botonCrear.textContent = "Creando grupo...";
+
+
+                try {
+
+                    const usuario =
+                        await verificarDocente();
+
+                    if (!usuario) return;
+
+
+                    const nombre =
+                        document.getElementById("nombreGrupo")
+                            .value.trim();
+
+                    const materia =
+                        document.getElementById("materia")
+                            .value.trim();
+
+                    const periodo =
+                        document.getElementById("periodo")
+                            .value.trim();
+
+                    const descripcion =
+                        document.getElementById("descripcion")
+                            .value.trim();
+
+
+                    if (!nombre || !materia) {
+
+                        mostrarResultado(
+                            "Completa el nombre y la materia.",
+                            "error"
+                        );
+
+                        return;
+
+                    }
+
+
+                    const { error } =
+                        await cliente
+
+                            .from("grupos")
+
+                            .insert({
+
+                                docente_id: usuario.id,
+
+                                nombre: nombre,
+
+                                materia: materia,
+
+                                periodo: periodo || null,
+
+                                descripcion: descripcion || null
+
+                            });
+
+
+                    if (error) throw error;
+
+
+                    formulario.reset();
+
+                    mostrarResultado(
+                        "¡Grupo creado correctamente!",
+                        "exito"
+                    );
+
+                    await cargarGrupos();
+
+
+                } catch {
+
+                    mostrarResultado(
+
+                        "No se pudo confirmar el registro. " +
+                        "Actualiza la lista antes de reintentar.",
+
+                        "error"
+
+                    );
+
+                } finally {
+
+                    botonCrear.disabled = false;
+
+                    botonCrear.textContent = "Crear grupo";
+
+                }
+
+            }
+        );
+
+
+        document.getElementById("btnActualizar")
+
+            .addEventListener("click", cargarGrupos);
+
+
+        document.getElementById("btnSalir")
+
+            .addEventListener("click", async function() {
+
+                this.disabled = true;
+
+                try {
+
+                    await cliente.auth.signOut({
+                        scope: "local"
+                    });
+
+                    window.location.replace("./login.html");
+
+                } catch {
+
+                    bloquearAcceso(
+                        "No fue posible cerrar la sesión."
+                    );
+
+                    this.disabled = false;
+
+                }
+
+            });
+
+
+        async function iniciar() {
+
+            try {
+
+                cliente = window.supabase.createClient(
+
+                    CONFIG.SUPABASE_URL,
+
+                    CONFIG.SUPABASE_KEY
+
+                );
+
+                cliente.auth.onAuthStateChange(
+                    function(evento) {
+
+                        if (evento === "SIGNED_OUT") {
+
+                            bloquearAcceso(
+                                "Tu sesión ha finalizado."
+                            );
+
+                        }
+
+                    }
+                );
+
+                await cargarGrupos();
+
+            } catch {
+
+                bloquearAcceso(
+                    "No fue posible conectar con Supabase."
+                );
+
+            }
+
+        }
+
+
+        window.addEventListener(
+            "pageshow",
+            function(evento) {
+
+                if (evento.persisted) {
+
+                    window.location.reload();
+
+                }
+
+            }
+        );
+
+
+        iniciar();
+
+    </script>
+
+</body>
+
+</html>
