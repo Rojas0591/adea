@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#090944">
+
+    <title>Iniciar sesión | ADEA</title>
+
+    <link rel="icon" href="./logo_ADEA.png">
+
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .login-contenedor {
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            padding: 30px 16px;
+            flex: 1;
+        }
+
+        .login-identidad {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .login-identidad img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+        }
+
+        .login-identidad h1 {
+            color: #090944;
+            font-size: 27px;
+            margin: 10px 0;
+        }
+
+        .login-identidad p {
+            color: #64748B;
+            font-size: 14px;
+        }
+
+        .login-tarjeta {
+            width: 100%;
+            background: white;
+            padding: 25px;
+            border: 1px solid #E0E6EF;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(9,9,68,.07);
+        }
+
+        .campo {
+            margin-bottom: 20px;
+        }
+
+        .campo label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #090944;
+        }
+
+        .campo input {
+            width: 100%;
+            min-height: 52px;
+            padding: 13px;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .campo input:focus {
+            outline: 2px solid #2861C5;
+            outline-offset: 2px;
+        }
+
+        .mensaje {
+            padding: 13px;
+            margin-top: 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #EDF2FC;
+            color: #143B86;
+        }
+
+        .mensaje.error {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .regresar {
+            display: block;
+            text-align: center;
+            margin: 22px 0;
+            text-decoration: none;
+            font-size: 14px;
+            color: #143B86;
+        }
+
+        .perfil {
+            text-align: center;
+        }
+
+        .perfil h2 {
+            color: #090944;
+        }
+
+        .perfil-rol {
+            display: inline-block;
+            background: #DCFCE7;
+            color: #166534;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin: 10px 0 20px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header class="encabezado">
+
+        <div class="marca">
+            <img src="./logo_ADEA.png"
+                 class="marca-icono"
+                 alt="">
+            <span class="marca-nombre">ADEA</span>
+        </div>
+
+        <span class="version">v0.0.1</span>
+
+    </header>
+
+
+    <main class="login-contenedor">
+
+        <section class="login-identidad">
+
+            <img src="./logo_ADEA.png"
+                 alt="Logotipo de ADEA">
+
+            <h1>Iniciar sesión</h1>
+
+            <p>Accede a tu cuenta ADEA</p>
+
+        </section>
+
+
+        <!-- FORMULARIO DE ACCESO -->
+
+        <section class="login-tarjeta" id="acceso">
+
+            <form id="formLogin">
+
+                <div class="campo">
+
+                    <label for="correo">
+                        Correo electrónico
+                    </label>
+
+                    <input
+                        type="email"
+                        id="correo"
+                        placeholder="correo@ejemplo.com"
+                        autocomplete="username"
+                        autocapitalize="none"
+                        required>
+
+                </div>
+
+
+                <div class="campo">
+
+                    <label for="contrasena">
+                        Contraseña
+                    </label>
+
+                    <input
+                        type="password"
+                        id="contrasena"
+                        autocomplete="current-password"
+                        placeholder="Tu contraseña"
+                        required>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="boton boton-principal"
+                    id="btnLogin"
+                    disabled>
+
+                    Iniciar sesión
+
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- PERFIL AUTENTICADO -->
+
+        <section
+            class="login-tarjeta perfil"
+            id="panelPerfil"
+            hidden>
+
+            <h2>¡Bienvenido a ADEA!</h2>
+
+            <p id="nombrePerfil"></p>
+
+            <span
+                id="rolPerfil"
+                class="perfil-rol">
+            </span>
+
+            <p>
+                Tu sesión se ha iniciado correctamente.
+            </p>
+
+            <p>
+                El panel académico se encuentra en desarrollo.
+            </p>
+
+            <button
+                type="button"
+                class="boton boton-secundario"
+                id="btnCerrarSesion">
+
+                Cerrar sesión
+
+            </button>
+
+        </section>
+
+        <div id="mensaje"
+             class="mensaje"
+             role="status"
+             aria-live="polite"
+             hidden></div>
+
+        <a href="./index.html" class="regresar">
+            ← Volver al inicio
+        </a>
+
+    </main>
+
+
+    <footer class="pie">
+
+        <p><strong>ADEA © 2026</strong></p>
+
+        <p>Aula Digital de Evaluación Académica</p>
+
+    </footer>
+
+
+    <!-- BIBLIOTECA Y CONFIGURACION -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="./config.js"></script>
+
+
+    <!-- AUTENTICACION -->
+
+    <script>
+
+        "use strict";
+
+        let cliente = null;
+
+        const formulario =
+            document.getElementById("formLogin");
+
+        const btnLogin =
+            document.getElementById("btnLogin");
+
+        const btnCerrar =
+            document.getElementById("btnCerrarSesion");
+
+        function mostrarMensaje(texto, error = false) {
+
+            const mensaje =
+                document.getElementById("mensaje");
+
+            mensaje.textContent = texto;
+
+            mensaje.classList.toggle("error", error);
+
+            mensaje.hidden = false;
+
+        }
+
+
+        function ocultarMensaje() {
+
+            document.getElementById("mensaje").hidden = true;
+
+        }
+
+
+        function mostrarAcceso() {
+
+            document.getElementById("acceso").hidden = false;
+
+            document.getElementById("panelPerfil").hidden = true;
+
+            document.getElementById("nombrePerfil").textContent = "";
+
+            document.getElementById("rolPerfil").textContent = "";
+
+        }
+
+
+        async function comprobarPerfil(usuario) {
+
+            const { data: perfil, error } = await cliente
+
+                .from("perfiles")
+
+                .select("nombre_completo, rol, activo")
+
+                .eq("id", usuario.id)
+
+                .maybeSingle();
+
+            if (
+                error ||
+                !perfil ||
+                !perfil.activo ||
+                !["administrador", "docente", "estudiante"]
+                    .includes(perfil.rol)
+            ) {
+
+                await cliente.auth.signOut({
+                    scope: "local"
+                });
+
+                mostrarAcceso();
+
+                throw new Error(
+                    "No fue posible verificar un perfil activo."
+                );
+
+            }
+
+            document.getElementById("nombrePerfil")
+                .textContent = perfil.nombre_completo;
+
+            const roles = {
+                administrador: "Administrador",
+                docente: "Docente",
+                estudiante: "Estudiante"
+            };
+
+            document.getElementById("rolPerfil")
+                .textContent = roles[perfil.rol];
+
+            document.getElementById("acceso").hidden = true;
+
+            document.getElementById("panelPerfil").hidden = false;
+
+            ocultarMensaje();
+
+        }
+
+
+        formulario.addEventListener(
+            "submit",
+            async function(evento) {
+
+                evento.preventDefault();
+
+                if (!cliente) return;
+
+                const correo =
+                    document.getElementById("correo")
+                        .value.trim();
+
+                const campoContrasena =
+                    document.getElementById("contrasena");
+
+                const password = campoContrasena.value;
+
+                campoContrasena.value = "";
+
+                btnLogin.disabled = true;
+
+                btnLogin.textContent = "Verificando...";
+
+                ocultarMensaje();
+
+                try {
+
+                    const { data, error } =
+                        await cliente.auth.signInWithPassword({
+
+                            email: correo,
+                            password: password
+
+                        });
+
+                    if (error || !data.user) {
+
+                        mostrarMensaje(
+                            "No fue posible iniciar sesión. " +
+                            "Verifica tus datos y conexión.",
+                            true
+                        );
+
+                        return;
+
+                    }
+
+                    await comprobarPerfil(data.user);
+
+                } catch (error) {
+
+                    mostrarMensaje(
+                        "No fue posible verificar el acceso. " +
+                        "Intenta nuevamente.",
+                        true
+                    );
+
+                } finally {
+
+                    btnLogin.disabled = false;
+
+                    btnLogin.textContent = "Iniciar sesión";
+
+                }
+
+            }
+        );
+
+
+        btnCerrar.addEventListener(
+            "click",
+            async function() {
+
+                btnCerrar.disabled = true;
+
+                try {
+
+                    const { error } =
+                        await cliente.auth.signOut({
+                            scope: "local"
+                        });
+
+                    mostrarAcceso();
+
+                    mostrarMensaje(
+                        error
+                            ? "Sesión local cerrada. " +
+                              "No se pudo confirmar el cierre remoto."
+                            : "Has cerrado sesión correctamente.",
+                        Boolean(error)
+                    );
+
+                } catch (error) {
+
+                    mostrarMensaje(
+                        "No se pudo completar el cierre de sesión.",
+                        true
+                    );
+
+                } finally {
+
+                    btnCerrar.disabled = false;
+
+                }
+
+            }
+        );
+
+
+        async function iniciar() {
+
+            try {
+
+                cliente = window.supabase.createClient(
+
+                    CONFIG.SUPABASE_URL,
+
+                    CONFIG.SUPABASE_KEY
+
+                );
+
+                const { data, error } =
+                    await cliente.auth.getSession();
+
+                if (error) throw error;
+
+                if (data.session) {
+
+                    const resultado =
+                        await cliente.auth.getUser();
+
+                    if (resultado.error || !resultado.data.user) {
+
+                        await cliente.auth.signOut({
+                            scope: "local"
+                        });
+
+                        mostrarAcceso();
+
+                    } else {
+
+                        await comprobarPerfil(
+                            resultado.data.user
+                        );
+
+                    }
+
+                }
+
+            } catch (error) {
+
+                mostrarMensaje(
+                    "No se pudo inicializar o verificar la sesión. " +
+                    "Revisa la conexión e intenta nuevamente.",
+                    true
+                );
+
+            } finally {
+
+                btnLogin.disabled = !cliente;
+
+            }
+
+        }
+
+        iniciar();
+
+    </script>
+
+</body>
+
+</html>
