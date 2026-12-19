@@ -14,7 +14,6 @@
     <title>Administración | ADEA</title>
 
     <link rel="icon" href="./logo_ADEA.png">
-
     <link rel="stylesheet" href="./style.css">
 
     <style>
@@ -24,8 +23,8 @@
         }
 
         .panel {
-            max-width: 1000px;
             width: 100%;
+            max-width: 1000px;
             margin: 0 auto;
             padding: 24px 16px;
             flex: 1;
@@ -57,66 +56,102 @@
             margin-top: 8px;
         }
 
-        .estadistica {
+        .estadistica, .modulo {
             background: white;
             border: 1px solid #E0E6EF;
             border-radius: 18px;
-            padding: 25px;
+            padding: 24px;
             margin-bottom: 20px;
         }
 
         .estadistica span {
-            display: block;
             color: #64748B;
             font-size: 14px;
         }
 
         .estadistica strong {
             display: block;
-            font-size: 42px;
             color: #090944;
-        }
-
-        .modulo {
-            background: white;
-            border: 1px solid #E0E6EF;
-            border-radius: 18px;
-            padding: 25px;
-            margin-bottom: 20px;
+            font-size: 42px;
         }
 
         .modulo h2 {
             color: #090944;
-            font-size: 20px;
-            margin-top: 0;
+            font-size: 21px;
+            margin: 0 0 20px;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+        }
+
+        .campo label {
+            display: block;
+            color: #090944;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .campo input,
+        .campo textarea {
+
+            width: 100%;
+            min-height: 50px;
+            padding: 13px;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            font-size: 16px;
+
+        }
+
+        .campo input:focus,
+        .campo textarea:focus {
+
+            outline: 2px solid #2861C5;
+            outline-offset: 2px;
+
+        }
+
+        .campo textarea {
+            resize: vertical;
         }
 
         .grupo {
             border: 1px solid #E0E6EF;
-            border-radius: 10px;
-            padding: 15px;
+            border-radius: 12px;
+            padding: 16px;
             margin: 12px 0;
+            overflow-wrap: anywhere;
         }
 
         .grupo strong {
-            display: block;
             color: #143B86;
-            overflow-wrap: anywhere;
+            font-size: 18px;
         }
 
         .grupo p {
-            margin: 4px 0;
             color: #64748B;
             font-size: 14px;
-            overflow-wrap: anywhere;
+            margin: 5px 0;
         }
 
         .mensaje {
-            padding: 16px;
+            padding: 14px;
             border-radius: 10px;
             background: #EDF2FC;
-            margin: 15px 0;
             color: #143B86;
+            margin: 15px 0;
+        }
+
+        .mensaje.exito {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .mensaje.error {
+            background: #FEE2E2;
+            color: #991B1B;
         }
 
         .navegacion {
@@ -137,6 +172,12 @@
 
             .saludo h1 {
                 font-size: 34px;
+            }
+
+            .campos-dobles {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
             }
 
         }
@@ -175,8 +216,6 @@
         </div>
 
 
-        <!-- PANEL ADMINISTRATIVO -->
-
         <section id="panelAdmin" hidden>
 
             <section class="saludo">
@@ -190,6 +229,8 @@
             </section>
 
 
+            <!-- ESTADISTICAS -->
+
             <section class="estadistica">
 
                 <span>Grupos registrados</span>
@@ -198,6 +239,102 @@
 
             </section>
 
+
+            <!-- REGISTRO DE GRUPOS -->
+
+            <section class="modulo">
+
+                <h2>Registrar nuevo grupo</h2>
+
+                <form id="formGrupo">
+
+                    <div class="campos-dobles">
+
+                        <div class="campo">
+
+                            <label for="nombreGrupo">
+                                Nombre del grupo
+                            </label>
+
+                            <input
+                                type="text"
+                                id="nombreGrupo"
+                                placeholder="Ej. NEU-01"
+                                maxlength="80"
+                                required>
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label for="materiaGrupo">
+                                Materia
+                            </label>
+
+                            <input
+                                type="text"
+                                id="materiaGrupo"
+                                placeholder="Ej. Neuroeducación"
+                                maxlength="150"
+                                required>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="periodoGrupo">
+                            Periodo académico
+                        </label>
+
+                        <input
+                            type="text"
+                            id="periodoGrupo"
+                            placeholder="Ej. 2027-1"
+                            maxlength="50">
+
+                    </div>
+
+
+                    <div class="campo">
+
+                        <label for="descripcionGrupo">
+                            Descripción (opcional)
+                        </label>
+
+                        <textarea
+                            id="descripcionGrupo"
+                            rows="3"
+                            maxlength="500"
+                            placeholder="Información adicional del grupo"></textarea>
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        id="btnRegistrar"
+                        class="boton boton-principal">
+
+                        Registrar grupo
+
+                    </button>
+
+                </form>
+
+
+                <div id="mensajeGrupo"
+                     class="mensaje"
+                     role="status"
+                     hidden></div>
+
+            </section>
+
+
+            <!-- LISTA DE GRUPOS -->
 
             <section class="modulo">
 
@@ -224,7 +361,7 @@
             <button
                 type="button"
                 id="btnSalir"
-                class="boton boton-principal">
+                class="boton boton-secundario">
 
                 Cerrar sesión
 
@@ -235,8 +372,8 @@
 
         <div class="navegacion">
 
-            <a href="./login.html">
-                Volver al acceso
+            <a href="./index.html">
+                Volver al inicio
             </a>
 
         </div>
@@ -264,11 +401,14 @@
 
         let cliente = null;
 
-        const panel =
-            document.getElementById("panelAdmin");
+        const panel = document.getElementById("panelAdmin");
 
-        const estado =
-            document.getElementById("estado");
+        const estado = document.getElementById("estado");
+
+        const formulario = document.getElementById("formGrupo");
+
+        const botonRegistro =
+            document.getElementById("btnRegistrar");
 
 
         function bloquearPanel(mensaje) {
@@ -302,7 +442,7 @@
                     "Inicia sesión para acceder al panel."
                 );
 
-                return false;
+                return null;
 
             }
 
@@ -326,20 +466,30 @@
                 perfil.rol !== "administrador"
             ) {
 
-                bloquearPanel(
-                    "No tienes acceso autorizado " +
-                    "al panel administrativo."
-                );
+                bloquearPanel("Acceso no autorizado.");
 
-                return false;
+                return null;
 
             }
-
 
             document.getElementById("nombreAdmin")
                 .textContent = perfil.nombre_completo;
 
-            return true;
+            return data.user;
+
+        }
+
+
+        function mostrarMensajeGrupo(texto, tipo) {
+
+            const mensaje =
+                document.getElementById("mensajeGrupo");
+
+            mensaje.className = "mensaje " + tipo;
+
+            mensaje.textContent = texto;
+
+            mensaje.hidden = false;
 
         }
 
@@ -363,16 +513,18 @@
 
             try {
 
-                if (!await verificarAdministrador()) {
-                    return;
-                }
+                const usuario =
+                    await verificarAdministrador();
+
+                if (!usuario) return;
+
 
                 const { data, error, count } = await cliente
 
                     .from("grupos")
 
                     .select(
-                        "nombre, materia, periodo, activo",
+                        "nombre, materia, periodo, descripcion, activo",
                         { count: "exact" }
                     )
 
@@ -385,6 +537,7 @@
                 total.textContent = count ?? "—";
 
                 lista.replaceChildren();
+
 
                 if (data.length === 0) {
 
@@ -400,38 +553,39 @@
 
                         tarjeta.className = "grupo";
 
-                        const nombre =
+                        const titulo =
                             document.createElement("strong");
 
-                        nombre.textContent = grupo.nombre;
+                        titulo.textContent = grupo.nombre;
 
-                        const materia =
-                            document.createElement("p");
+                        tarjeta.appendChild(titulo);
 
-                        materia.textContent =
-                            "Materia: " + grupo.materia;
+                        const detalles = [
 
-                        const periodo =
-                            document.createElement("p");
+                            "Materia: " + grupo.materia,
 
-                        periodo.textContent =
                             "Periodo: " +
-                            (grupo.periodo || "Sin definir");
+                            (grupo.periodo || "Sin definir"),
 
-                        const estadoGrupo =
-                            document.createElement("p");
+                            "Estado: " +
+                            (grupo.activo ? "Activo" : "Inactivo")
 
-                        estadoGrupo.textContent =
-                            grupo.activo
-                                ? "Estado: Activo"
-                                : "Estado: Inactivo";
+                        ];
 
-                        tarjeta.append(
-                            nombre,
-                            materia,
-                            periodo,
-                            estadoGrupo
-                        );
+                        if (grupo.descripcion) {
+                            detalles.push(grupo.descripcion);
+                        }
+
+                        detalles.forEach(function(texto) {
+
+                            const parrafo =
+                                document.createElement("p");
+
+                            parrafo.textContent = texto;
+
+                            tarjeta.appendChild(parrafo);
+
+                        });
 
                         lista.appendChild(tarjeta);
 
@@ -458,13 +612,122 @@
             } catch (error) {
 
                 bloquearPanel(
-                    "No fue posible consultar los grupos. " +
-                    "Verifica tu conexión e intenta nuevamente."
+                    "No fue posible consultar los grupos."
                 );
 
             } finally {
 
                 boton.disabled = false;
+
+            }
+
+        }
+
+
+        async function registrarGrupo(evento) {
+
+            evento.preventDefault();
+
+            if (botonRegistro.disabled) return;
+
+            botonRegistro.disabled = true;
+
+            botonRegistro.textContent = "Registrando...";
+
+
+            try {
+
+                const usuario =
+                    await verificarAdministrador();
+
+                if (!usuario) return;
+
+
+                const nombre =
+                    document.getElementById("nombreGrupo")
+                        .value.trim();
+
+                const materia =
+                    document.getElementById("materiaGrupo")
+                        .value.trim();
+
+                const periodo =
+                    document.getElementById("periodoGrupo")
+                        .value.trim();
+
+                const descripcion =
+                    document.getElementById("descripcionGrupo")
+                        .value.trim();
+
+
+                if (!nombre || !materia) {
+
+                    mostrarMensajeGrupo(
+                        "Completa el nombre y la materia.",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+
+                const { error } = await cliente
+
+                    .from("grupos")
+
+                    .insert({
+
+                        docente_id: usuario.id,
+
+                        nombre: nombre,
+
+                        materia: materia,
+
+                        periodo: periodo || null,
+
+                        descripcion: descripcion || null
+
+                    });
+
+
+                if (error) {
+
+                    console.error(error.code);
+
+                    mostrarMensajeGrupo(
+                        "No se pudo confirmar el registro. " +
+                        "Actualiza la lista antes de reintentar.",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+
+                formulario.reset();
+
+                mostrarMensajeGrupo(
+                    "¡Grupo registrado correctamente!",
+                    "exito"
+                );
+
+                await cargarGrupos();
+
+            } catch (error) {
+
+                mostrarMensajeGrupo(
+                    "Ocurrió un problema de conexión. " +
+                    "Revisa la lista antes de volver a registrar.",
+                    "error"
+                );
+
+            } finally {
+
+                botonRegistro.disabled = false;
+
+                botonRegistro.textContent = "Registrar grupo";
 
             }
 
@@ -502,12 +765,18 @@
             } catch (error) {
 
                 bloquearPanel(
-                    "No fue posible conectar con el servidor."
+                    "No fue posible conectar con Supabase."
                 );
 
             }
 
         }
+
+
+        formulario.addEventListener(
+            "submit",
+            registrarGrupo
+        );
 
 
         document.getElementById("btnActualizar")
@@ -542,15 +811,18 @@
             });
 
 
-        window.addEventListener("pageshow", function(evento) {
+        window.addEventListener(
+            "pageshow",
+            function(evento) {
 
-            if (evento.persisted) {
+                if (evento.persisted) {
 
-                window.location.reload();
+                    window.location.reload();
+
+                }
 
             }
-
-        });
+        );
 
 
         iniciarPanel();
