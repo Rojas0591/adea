@@ -83,6 +83,12 @@ async function comenzar(e){
         if(r.data.estado!=="en_curso"){aplicar(r.data);return;}
         estado="en_curso";respuestas=r.data.respuestas||{};total=r.data.total;
         $("titulo").textContent=r.data.titulo;mostrar("activo");renderPreguntas(r.data.preguntas);aplicar(r.data);mensaje("");window.scrollTo(0,0);
+        // Cada intento activo debe empezar con sus propios controles habilitados.
+        // Al finalizar el intento anterior, el botón Entregar puede quedar deshabilitado.
+        if(vigente()&&relojHasta>performance.now()){
+            bloquear(false);
+            $("guardado").textContent="Guardado";
+        }
         actualizarReloj();
         if(reloj)clearInterval(reloj);reloj=setInterval(actualizarReloj,500);
         if(pendientes().length)await sincronizar();
